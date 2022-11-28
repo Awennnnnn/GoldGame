@@ -209,37 +209,13 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     function envoyer() {
 
         var msg = document.getElementById("monMessage").value.trim();
+        console.log("envoyer ", msg);
         if (!msg) return;
 
-        // Cas des messages privés
-        var to = null;
-        if (msg.startsWith("@")) {
-            var i = msg.indexOf(" ");
-            to = msg.substring(1, i);
-            msg = msg.substring(i);
-        }
-
-        // Cas d'un chifoumi
-        if (msg.startsWith("/chifoumi")) {
-            var args = msg.split(" ").filter(e => e.length > 0);
-            if (args.length < 3) {
-                afficherMessage({from: null, text: "Usage : /chifoumi @adversaire :choix:", date: Date.now() });
-                return;
-            }
-            if (args[1].charAt(0) != "@") {
-                afficherMessage({from: null, text: "Le second argument doit être le nom de l'adversaire précédé de @", date: Date.now() });
-                return;
-            }
-            to = args[1].substr(1);
-            if (to == currentUser) {
-                afficherMessage({from: null, text: "Il est impossible de se défier soi-même !", date: Date.now() });
-                return;
-            }
-            if ([":rock:", ":scissors:", ":paper:", ":lizard:", ":spock:"].indexOf(args[2]) < 0) {
-                afficherMessage({from: null, text: "Le troisième argument est incorrect.", date: Date.now() });
-                return;
-            }
-            sock.emit("chifoumi", { to: to, choice: args[2] });
+        // Cas d'un goldgame
+        console.log("test ",msg.startsWith("/goldgame")) ;
+        if (msg.startsWith("/goldgame")) {
+            sock.emit("goldgame");
         }
         else {
             // envoi

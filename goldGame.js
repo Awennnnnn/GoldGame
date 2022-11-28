@@ -2,11 +2,15 @@
  *   Module implémentant un jeu de Rock-Paper-Scissors-Lizard-Spock
  ********************************************************************/
 
+
+
+
     // défis en cours
 var defis = {};         // { id -> { adversaire1 => choix1, adversaire2 => choix2 }, ... }
 // scores des participants
 var scores = {};        // { id -> number, ... }
-
+// tableau des joueurs
+var joueurs = [];
 
 var beats = {
     "rock": { "scissors": "crushes", "lizard": "crushes" },
@@ -23,6 +27,42 @@ var beats = {
  *  @param  string  joueur2     le pseudo du second joueur
  *  @param  string  choixJ1     le choix du joueur 1
  */
+
+class joueur {
+    constructor(pseudo,id) {
+        this.pseudo = pseudo;
+        this.score = 0;
+        this.id = id;
+    }
+    increseScore(points){
+        this.score += points;
+    }
+}
+class card {
+    constructor(name, img, sort, value) {
+        this.name = name;
+        this.img = img;
+        this.sort = sort;
+        this.value = value;
+    }
+
+}
+
+function startGame() {
+    console.log("test") ;
+    if(joueurs.size < 2 || joueurs.size > 5) {
+        return { status: -1, message: 'Nombre de joueurs incorrect'} ;
+    }
+    return { status: 0, resultat: game(tabJ)} ;
+}
+
+function game(tabJ) {
+    let tabJoueur = [];
+    for(let i = 0; i < tabJ.size; i++) {
+        tabJoueur.push(new joueur(tabJ[i],i));
+    }
+}
+
 function defier(joueur1, joueur2, choixJ1) {
     if (! defis[joueur1]) {
         return { status: -1, message: `Le joueur ${joueur1} n'existe pas.` };
@@ -57,6 +97,8 @@ function ajouter(pseudo) {
     if (defis[pseudo]) {
         return false;
     }
+    ;
+    joueurs.push(pseudo);
     defis[pseudo] = {};
     scores[pseudo] = 0;
     return true;
@@ -111,6 +153,7 @@ function bataille(joueur1, choix1, joueur2, choix2) {
     scores[vainqueur]++;
     return { vainqueur: vainqueur, perdant: perdant, message: resume };
 }
+
 
 // Définition des fonctions exportées
 module.exports = { ajouter, supprimer, defier, scoresJSON };
