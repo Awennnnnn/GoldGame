@@ -28,26 +28,6 @@ var beats = {
  *  @param  string  choixJ1     le choix du joueur 1
  */
 
-class joueur {
-    constructor(pseudo,id) {
-        this.pseudo = pseudo;
-        this.score = 0;
-        this.id = id;
-    }
-    increseScore(points){
-        this.score += points;
-    }
-}
-class card {
-    constructor(name, img, sort, value) {
-        this.name = name;
-        this.img = img;
-        this.sort = sort;
-        this.value = value;
-    }
-
-}
-
 function startGame() {
     console.log("test") ;
     if(joueurs.size < 2 || joueurs.size > 5) {

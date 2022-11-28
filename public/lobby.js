@@ -196,6 +196,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         console.log("start");
         // retirer tout l'affichage précédent
         window.location.replace("./game.html");
+        sock.emit("goldgame");
     }
 
 
