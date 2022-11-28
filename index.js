@@ -29,7 +29,7 @@ var clients = {};       // { id -> socket, ... }
  *              Gestion des défis Chi-Fou-Mi
  ***************************************************************/
 
-var chifoumi = require("./goldgame.js");
+var goldgame = require("./goldgame.js");
 
 
 /**
@@ -38,7 +38,7 @@ var chifoumi = require("./goldgame.js");
  */
 function supprimer(id) {
     delete clients[id];
-    chifoumi.supprimer(id);
+    goldgame.supprimer(id);
 }
 
 
@@ -63,11 +63,11 @@ io.on('connection', function (socket) {
         currentID = id;
         // initialisation
         clients[currentID] = socket;
-        chifoumi.ajouter(currentID);
+        goldgame.ajouter(currentID);
         // log
         console.log("Nouvel utilisateur : " + currentID);
         // scores
-        var scores = JSON.parse(chifoumi.scoresJSON());
+        var scores = JSON.parse(goldgame.scoresJSON());
         // envoi d'un message de bienvenue à ce client
         socket.emit("bienvenue", scores);
         // envoi aux autres clients
@@ -109,7 +109,7 @@ io.on('connection', function (socket) {
      */
     socket.on("chifoumi", function(data) {
         data.choice = data.choice.substring(1, data.choice.length - 1);
-        var res = chifoumi.defier(currentID, data.to, data.choice);
+        var res = goldgame.defier(currentID, data.to, data.choice);
         switch (res.status) {
             case 1:
                 clients[data.to].emit("chifoumi", currentID );
@@ -125,7 +125,7 @@ io.on('connection', function (socket) {
                 else {
                     clients[res.resultat.vainqueur].emit("message", { from: 0, to: res.resultat.vainqueur, text: res.resultat.message + " - c'est gagné", date: Date.now() });
                     clients[res.resultat.perdant].emit("message", { from: 0, to: res.resultat.perdant, text: res.resultat.message + " - c'est perdu", date: Date.now() });
-                    io.sockets.emit("liste", JSON.parse(chifoumi.scoresJSON()));
+                    io.sockets.emit("liste", JSON.parse(goldgame.scoresJSON()));
                 }
                 break;
         }
@@ -148,7 +148,7 @@ io.on('connection', function (socket) {
             // désinscription du client
             currentID = null;
             // envoi de la nouvelle liste pour mise à jour
-            socket.broadcast.emit("liste", JSON.parse(chifoumi.scoresJSON()));
+            socket.broadcast.emit("liste", JSON.parse(goldgame.scoresJSON()));
         }
     });
 
@@ -164,7 +164,7 @@ io.on('connection', function (socket) {
             // désinscription du client
             currentID = null;
             // envoi de la nouvelle liste pour mise à jour
-            socket.broadcast.emit("liste", JSON.parse(chifoumi.scoresJSON()));
+            socket.broadcast.emit("liste", JSON.parse(goldgame.scoresJSON()));
         }
         console.log("Client déconnecté");
     });
