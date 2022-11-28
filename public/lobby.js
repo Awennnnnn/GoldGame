@@ -195,7 +195,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     function start() {
         console.log("start");
         // retirer tout l'affichage précédent
-        document.getElementById("radio2").checked = false ;
+        window.location.replace("./game.html");
     }
 
 

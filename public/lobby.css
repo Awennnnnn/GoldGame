@@ -245,3 +245,14 @@ input[type=radio]:checked + div {
     }
 }
 
+canvas {
+    width: 100vw;
+    height:100vh;
+    position: absolute;
+    top: 0;
+    left: 0;
+    border: none;
+    box-sizing: border-box;
+    background-color: #000;
+}
+
