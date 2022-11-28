@@ -29,7 +29,7 @@ var clients = {};       // { id -> socket, ... }
  *              Gestion des défis Chi-Fou-Mi
  ***************************************************************/
 
-var chifoumi = require("./rpsls");
+var chifoumi = require("./goldgame.js");
 
 
 /**
