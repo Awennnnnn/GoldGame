@@ -107,7 +107,7 @@ io.on('connection', function (socket) {
     /**
      *  Réception d'une demande de défi
      */
-    socket.on("chifoumi", function(data) {
+    socket.on("goldGame", function(data) {
         data.choice = data.choice.substring(1, data.choice.length - 1);
         var res = goldgame.defier(currentID, data.to, data.choice);
         switch (res.status) {
