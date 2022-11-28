@@ -3,7 +3,7 @@ const express = require('express');
 const app = express();
 const http = require('http');
 const server = app.listen(8080, function() {
-    console.log("C'est parti ! En attente de connexion sur le port 8080...");
+    console.log("C'est parti ! En attente de connexion sur le port 8080... Aller");
 });
 
 // Ecoute sur les websockets
@@ -14,7 +14,7 @@ const io = new Server(server);
 app.use(express.static('public'));
 // set up to
 app.get('/', function(req, res) {
-    res.sendFile(__dirname + '/public/chat.corrige.html');
+    res.sendFile(__dirname + '/public/lobby.html');
 });
 
 
