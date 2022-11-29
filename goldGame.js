@@ -62,7 +62,7 @@ class Board {
         for (let i = 0; i < 8; i++) {
             this.board[i] = new Array(8);
         }
-        shuffle(cards);
+        //shuffle(cards);
         for (let i = 0; i < 8; i++) {
             for (let j = 0; j < 8; j++) {
                 this.board[i][j] = cards[i * 8 + j];
@@ -88,20 +88,11 @@ function shuffle(array) {
 
     return array;
 }
-// défis en cours
-var defis = {};         // { id -> { adversaire1 => choix1, adversaire2 => choix2 }, ... }
 // scores des participants
 var scores = {};        // { id -> number, ... }
 // tableau des joueurs
 var joueurs = [];
 
-var beats = {
-    "rock": { "scissors": "crushes", "lizard": "crushes" },
-    "lizard": { "spock": "poisons", "paper": "eats" },
-    "scissors": { "lizard": "decapitate", "paper" : "cut" },
-    "spock": { "scissors" : "smashes", "rock": "vaporizes" },
-    "paper": { "rock": "covers", "spock": "disproves" }
-};
 
 function instantiateBoard() {
     let cards = [] ;
@@ -141,6 +132,8 @@ function instantiateBoard() {
         }
     }
     console.log(cards.length) ;
+    return new Board(cards) ;
+
 }
 
 /**
@@ -155,13 +148,16 @@ function startGame() {
     let card = new Card("mineur","../img/1.png",1,1) ;
     let card2 = new Card("mineur","../img/1.png",1,2) ;
     console.log(card.compare(card2)) ;
-    let cards = instantiateBoard() ;
-    const board = new Board(cards);
-    if(joueurs.size < 2 || joueurs.size > 5) {
-        return { status: -1, message: 'Nombre de joueurs incorrect'} ;
+    const board = instantiateBoard();
+    console.log("joueur : "+ joueurs.length) ;
+    if(joueurs.length < 2 || joueurs.length > 5) {
+        console.log("ici") ;
+        return { status: -1, resultat: 'Nombre de joueurs incorrect'} ;
     }
-
-    return { status: 0, resultat: game()} ;
+    else {
+        console.log("la") ;
+        return { status: 0, resultat: game()} ;
+    }
 }
 
 function game() {
@@ -172,43 +168,17 @@ function game() {
     return joueurs[0] ;
 }
 
-function defier(joueur1, joueur2, choixJ1) {
-    if (! defis[joueur1]) {
-        return { status: -1, message: `Le joueur ${joueur1} n'existe pas.` };
-    }
-    if (! defis[joueur2]) {
-        return { status: -1, message: `Le joueur ${joueur2} n'existe pas.` };
-    }
-    if (! beats[choixJ1]) {
-        return { status: -1, message: `Le choix du joueur (${choixJ1}) est incorrect.` };
-    }
-    // si le joueur1 était défié par joueur2
-    if (defis[joueur2][joueur1]) {
-        return { status: 0, resultat: bataille(joueur2, defis[joueur2][joueur1], joueur1, choixJ1) };
-    }
-    // si on se défie soi-même
-    if (joueur1 == joueur2) {
-        return { status: -1, message: "Impossible de se défier soi-même." };
-    }
-    // si le joueur1 est déjà en train de défier le joueur2
-    if (defis[joueur1][joueur2]) {
-        return { status: -2, message: `Un défi à ${joueur2} est déjà en attente.`};
-    }
-    defis[joueur1][joueur2] = choixJ1;
-    return { status: 1, message: `Défi lancé à ${joueur2}.` };
-}
 
 
 /**
  *  Ajoute l'utilisateur à l'ensemble
  */
 function ajouter(pseudo) {
-    if (defis[pseudo]) {
+    if (joueurs[pseudo]) {
         return false;
     };
     joueurs.push(pseudo);
     console.log(joueurs);
-    defis[pseudo] = {};
     scores[pseudo] = 0;
     return true;
 }
@@ -218,13 +188,11 @@ function ajouter(pseudo) {
  */
 function supprimer(pseudo) {
     // suppression des lanceurs de défis
-    delete defis[pseudo];
+    delete joueurs[pseudo];
     // suppression des scores
     delete scores[pseudo];
     // suppression
-    for (let p in defis) {
-        delete defis[p][pseudo];
-    }
+
 }
 
 /**
@@ -234,34 +202,6 @@ function scoresJSON() {
     return JSON.stringify(scores);
 }
 
-
-/**
- *  Compare les mains, détermine le vainqueur, le perdant, supprime le défi (chez joueur1), met à jour les scores
- *  et renvoie un objet informant du résultat.
- *  @return
- */
-function bataille(joueur1, choix1, joueur2, choix2) {
-    // cas d'un match nul
-    if (choix1 == choix2) {
-        var matchNul = `:${choix1}: vs. :${choix2}: - égalité`;
-        // supprime le défi chez joueur1
-        delete defis[joueur1][joueur2];
-        return { vainqueur: null, perdant: null, message: matchNul };
-    }
-
-    // compare les mains et détermine le vainqueur et le perdant
-    var vainqueur = (beats[choix1][choix2]) ? joueur1 : joueur2;
-    var perdant = (vainqueur == joueur1) ? joueur2 : joueur1;
-    // notifie le vainqueur et le perdant
-    var resume = (beats[choix1][choix2])
-        ? `:${choix1}: ${beats[choix1][choix2]} :${choix2}:`
-        : `:${choix2}: ${beats[choix2][choix1]} :${choix1}:`;
-    // supprime le défi chez joueur1
-    delete defis[joueur1][joueur2];
-    // met à jour le score
-    scores[vainqueur]++;
-    return { vainqueur: vainqueur, perdant: perdant, message: resume };
-}
 
 
 // Définition des fonctions exportées

@@ -91,6 +91,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     // réception d'un défi
     sock.on("goldgame", function(adversaire) {
         // petit effet spécial (class "buzz" à ajouter pour faire vibrer l'affichage)
+        console.log("caca");
         document.getElementById("content").classList.add("buzz");
         setTimeout(function() {
             document.getElementById("content").classList.remove("buzz");

@@ -68,7 +68,7 @@ io.on('connection', function (socket) {
         // scores
         var scores = JSON.parse(goldgame.scoresJSON());
         // envoi d'un message de bienvenue à ce client
-        socket.emit("bienvenue", scores);
+
         // envoi aux autres clients
         socket.broadcast.emit("message", { from: null, to: null, text: currentID + " a rejoint la discussion", date: Date.now() });
         // envoi de la nouvelle liste à tous les clients connectés
@@ -108,17 +108,15 @@ io.on('connection', function (socket) {
      */
     socket.on("goldgame", function(data) {
         console.log("Reçu demande de gg");
-        for(var i = 0 ; i < clients.length ; i++){
-            if(clients[i].pseudo != currentID){
-                socket.emit("goldgame", { from: null, to: i, date: Date.now() });
-            }
-        }
+
         var res = goldgame.startGame();
+
         switch (res.status) {
-            case -1 :
-                socket.emit("message", { from: null, to: currentID, text: "Pas assez de joueurs", date: Date.now() });
+            case -1 : console.log(" --> erreur : " + res.resultat); break;
             case 0:
-                console.log("fini") ;
+                socket.emit("bienvenue", scores);
+                console.log('y a assez de joueur');
+                //socket.broadcast.emit("goldgame", {date: Date.now() });
         }
     });
 
