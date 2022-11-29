@@ -28,8 +28,7 @@ var clients = {};       // { id -> socket, ... }
 /***************************************************************
  *              Gestion des défis Chi-Fou-Mi
  ***************************************************************/
-
-var goldgame = require("./goldGame.js");
+const goldgame = require("./goldGame.js");
 
 
 /**
@@ -69,6 +68,7 @@ io.on('connection', function (socket) {
         // scores
         var scores = JSON.parse(goldgame.scoresJSON());
         // envoi d'un message de bienvenue à ce client
+        socket.emit("bienvenue", scores);
         // envoi aux autres clients
         socket.broadcast.emit("message", { from: null, to: null, text: currentID + " a rejoint la discussion", date: Date.now() });
         // envoi de la nouvelle liste à tous les clients connectés
@@ -107,26 +107,18 @@ io.on('connection', function (socket) {
      *  Réception d'une demande de défi
      */
     socket.on("goldgame", function(data) {
+        console.log("Reçu demande de gg");
+        for(var i = 0 ; i < clients.length ; i++){
+            if(clients[i].pseudo != currentID){
+                socket.emit("goldgame", { from: null, to: i, date: Date.now() });
+            }
+        }
         var res = goldgame.startGame();
         switch (res.status) {
-            case 1:
-                clients[data.to].emit("chifoumi", currentID );
-            case -1:
-            case -2:
-                socket.emit("message", { from: 0, to: currentID, text: res.message, date: Date.now() });
-                break;
+            case -1 :
+                socket.emit("message", { from: null, to: currentID, text: "Pas assez de joueurs", date: Date.now() });
             case 0:
-                socket.emit("bienvenue", scores);
-                if (res.resultat.vainqueur == null) {
-                    socket.emit("message", { from: 0, to: currentID, text: res.resultat.message, date: Date.now() });
-                    clients[data.to].emit("message", { from: 0, to: data.to, text: res.resultat.message, date: Date.now() });
-                }
-                else {
-                    clients[res.resultat.vainqueur].emit("message", { from: 0, to: res.resultat.vainqueur, text: res.resultat.message + " - c'est gagné", date: Date.now() });
-                    clients[res.resultat.perdant].emit("message", { from: 0, to: res.resultat.perdant, text: res.resultat.message + " - c'est perdu", date: Date.now() });
-                    io.sockets.emit("liste", JSON.parse(goldgame.scoresJSON()));
-                }
-                break;
+                console.log("fini") ;
         }
     });
 
@@ -138,6 +130,10 @@ io.on('connection', function (socket) {
     socket.on("logout", function() {
         // si client était identifié (devrait toujours être le cas)
         if (currentID) {
+            console.log("Sortie de l'utilisateur " + currentID);
+            // envoi de l'information de déconnexion
+            socket.broadcast.emit("message",
+                { from: null, to: null, text: currentID + " a quitté la discussion", date: Date.now() } );
             // suppression de l'entrée
             supprimer(currentID);
             // désinscription du client
@@ -152,6 +148,8 @@ io.on('connection', function (socket) {
         // si client était identifié
         if (currentID) {
             // envoi de l'information de déconnexion
+            socket.broadcast.emit("message",
+                { from: null, to: null, text: currentID + " vient de se déconnecter de l'application", date: Date.now() } );
             // suppression de l'entrée
             supprimer(currentID);
             // désinscription du client
