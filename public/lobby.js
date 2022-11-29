@@ -86,6 +86,11 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         document.querySelector("#content main").appendChild(p);
     });
 
+    sock.on("goldgame", function() {
+        console.log("goldgame client recu");
+        start();
+    });
+
     // gestion des déconnexions de la socket --> retour à l'accueil
     sock.on("disconnect", function(reason) {
         currentUser = null;
@@ -102,6 +107,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         if (! user) return;
         currentUser = user;
         // ouverture de la connexion
+        console.log("sock emit login");
         sock.emit("login", user);
         document.getElementById("btnConnecter").value = "En attente...";
         document.getElementById("btnConnecter").disabled = true;
@@ -195,6 +201,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     function start() {
         console.log("start");
         // retirer tout l'affichage précédent
+        sock.emit("goldgame");
         window.location.replace("./game.html");
         sock.emit("goldgame");
     }

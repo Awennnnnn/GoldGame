@@ -28,8 +28,7 @@ var clients = {};       // { id -> socket, ... }
 /***************************************************************
  *              Gestion des défis Chi-Fou-Mi
  ***************************************************************/
-
-var goldgame = require("./goldgame.js");
+const goldgame = require("./goldGame.js");
 
 
 /**
@@ -108,25 +107,18 @@ io.on('connection', function (socket) {
      *  Réception d'une demande de défi
      */
     socket.on("goldgame", function(data) {
+        console.log("Reçu demande de gg");
+        for(var i = 0 ; i < clients.length ; i++){
+            if(clients[i].pseudo != currentID){
+                socket.emit("goldgame", { from: null, to: i, date: Date.now() });
+            }
+        }
         var res = goldgame.startGame();
         switch (res.status) {
-            case 1:
-                clients[data.to].emit("chifoumi", currentID );
-            case -1:
-            case -2:
-                socket.emit("message", { from: 0, to: currentID, text: res.message, date: Date.now() });
-                break;
+            case -1 :
+                socket.emit("message", { from: null, to: currentID, text: "Pas assez de joueurs", date: Date.now() });
             case 0:
-                if (res.resultat.vainqueur == null) {
-                    socket.emit("message", { from: 0, to: currentID, text: res.resultat.message, date: Date.now() });
-                    clients[data.to].emit("message", { from: 0, to: data.to, text: res.resultat.message, date: Date.now() });
-                }
-                else {
-                    clients[res.resultat.vainqueur].emit("message", { from: 0, to: res.resultat.vainqueur, text: res.resultat.message + " - c'est gagné", date: Date.now() });
-                    clients[res.resultat.perdant].emit("message", { from: 0, to: res.resultat.perdant, text: res.resultat.message + " - c'est perdu", date: Date.now() });
-                    io.sockets.emit("liste", JSON.parse(goldgame.scoresJSON()));
-                }
-                break;
+                console.log("fini") ;
         }
     });
 
@@ -152,7 +144,7 @@ io.on('connection', function (socket) {
     });
 
     // déconnexion de la socket
-    socket.on("disconnect", function(reason) {
+    /*socket.on("disconnect", function(reason) {
         // si client était identifié
         if (currentID) {
             // envoi de l'information de déconnexion
@@ -167,5 +159,5 @@ io.on('connection', function (socket) {
         }
         console.log("Client déconnecté");
     });
-
+    */
 });
