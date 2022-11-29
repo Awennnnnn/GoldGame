@@ -3,22 +3,11 @@
  ********************************************************************/
 
 
-
-
-    // défis en cours
-var defis = {};         // { id -> { adversaire1 => choix1, adversaire2 => choix2 }, ... }
 // scores des participants
 var scores = {};        // { id -> number, ... }
 // tableau des joueurs
 var joueurs = [];
 
-var beats = {
-    "rock": { "scissors": "crushes", "lizard": "crushes" },
-    "lizard": { "spock": "poisons", "paper": "eats" },
-    "scissors": { "lizard": "decapitate", "paper" : "cut" },
-    "spock": { "scissors" : "smashes", "rock": "vaporizes" },
-    "paper": { "rock": "covers", "spock": "disproves" }
-};
 
 
 /**
@@ -74,12 +63,12 @@ function defier(joueur1, joueur2, choixJ1) {
  *  Ajoute l'utilisateur à l'ensemble
  */
 function ajouter(pseudo) {
-    if (defis[pseudo]) {
+    if (joueurs[pseudo]) {
         return false;
     }
     ;
     joueurs.push(pseudo);
-    defis[pseudo] = {};
+    joueurs[pseudo] = {};
     scores[pseudo] = 0;
     return true;
 }

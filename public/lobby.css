@@ -180,14 +180,13 @@ div {
     content: '\01F949';
 }
 
-body > div, body > input[type=radio] {
+body > canvas, body > input[type=radio] {
     display: none;
 }
 
-input[type=radio]:checked + div {
+input[type=radio]:checked + canvas {
     display: block;
 }
-
 
 #logScreen {
     background: rgba(200, 200, 200, 0.8);
@@ -254,5 +253,9 @@ canvas {
     border: none;
     box-sizing: border-box;
     background-color: #000;
+}
+
+lobby {
+    background: rgba(200, 200, 200, 0.8);
 }
 

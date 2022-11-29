@@ -29,7 +29,7 @@ var clients = {};       // { id -> socket, ... }
  *              Gestion des défis Chi-Fou-Mi
  ***************************************************************/
 
-var goldgame = require("./goldgame.js");
+var goldgame = require("./goldGame.js");
 
 
 /**
@@ -69,7 +69,6 @@ io.on('connection', function (socket) {
         // scores
         var scores = JSON.parse(goldgame.scoresJSON());
         // envoi d'un message de bienvenue à ce client
-        socket.emit("bienvenue", scores);
         // envoi aux autres clients
         socket.broadcast.emit("message", { from: null, to: null, text: currentID + " a rejoint la discussion", date: Date.now() });
         // envoi de la nouvelle liste à tous les clients connectés
@@ -117,6 +116,7 @@ io.on('connection', function (socket) {
                 socket.emit("message", { from: 0, to: currentID, text: res.message, date: Date.now() });
                 break;
             case 0:
+                socket.emit("bienvenue", scores);
                 if (res.resultat.vainqueur == null) {
                     socket.emit("message", { from: 0, to: currentID, text: res.resultat.message, date: Date.now() });
                     clients[data.to].emit("message", { from: 0, to: data.to, text: res.resultat.message, date: Date.now() });
@@ -138,10 +138,6 @@ io.on('connection', function (socket) {
     socket.on("logout", function() {
         // si client était identifié (devrait toujours être le cas)
         if (currentID) {
-            console.log("Sortie de l'utilisateur " + currentID);
-            // envoi de l'information de déconnexion
-            socket.broadcast.emit("message",
-                { from: null, to: null, text: currentID + " a quitté la discussion", date: Date.now() } );
             // suppression de l'entrée
             supprimer(currentID);
             // désinscription du client
@@ -156,8 +152,6 @@ io.on('connection', function (socket) {
         // si client était identifié
         if (currentID) {
             // envoi de l'information de déconnexion
-            socket.broadcast.emit("message",
-                { from: null, to: null, text: currentID + " vient de se déconnecter de l'application", date: Date.now() } );
             // suppression de l'entrée
             supprimer(currentID);
             // désinscription du client
