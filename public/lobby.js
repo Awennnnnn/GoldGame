@@ -30,39 +30,9 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         ":mask:" : "&#128567;"
     }
 
-    //définition du canva
-    var canvas = document.getElementById("cvs");
-    var ctx = canvas.getContext("2d");
-    const WIDTH = canvas.width = window.innerWidth;
-    const HEIGHT = canvas.height = window.innerHeight;
-    var elements = [];
-
-    function draw() {
-        let x, y, width, height, path;
-        // first button
-        x = 20;
-        y = 20;
-        width = 100;
-        height = 20;
-        path = new Path2D();
-        path.rect(x, y, WIDTH, HEIGHT);
-        elements.push(path);
-    }
-
-    function canvasClicked(e) {
-        let button;
-        for (var a = 0; a < buttons.length; a++) {
-            button = buttons[a];
-            if (context.isPointInPath(button, e.offsetX, e.offsetY)) {
-                console.log("button " + (a + 1) + " clicked");
-            }
-        }
-    }
-
     // réception du message de bienvenue
     sock.on("bienvenue", function(liste) {
         if (currentUser) {
-            console.log("start");
             // retirer tout l'affichage précédent
             // on change l'affichage du bouton
             document.getElementById("btnConnecter").value = "Se connecter";
@@ -70,7 +40,6 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             // on vide les zones de saisie
             //document.getElementById("login").innerHTML = currentUser;
             document.getElementById("radio2").checked = true;
-
         }
     });
     // réception d'une erreur de connexion
@@ -80,6 +49,12 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         document.getElementById("btnConnecter").disabled = false;
     });
 
+    // réception d'un message classique
+    sock.on("message", function(msg) {
+        if (currentUser) {
+            afficherMessage(msg);
+        }
+    });
 
     // réception de la mise à jour d'une liste
     sock.on("liste", function(liste) {
@@ -116,6 +91,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         document.getElementById("pseudo").focus();
     });
 
+
     /**
      *  Connexion de l'utilisateur au chat.
      */
@@ -131,14 +107,6 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         sock.emit("goldgame", user);
     }
 
-
-
-
-    function getLocalTime(date) {
-        return (new Date(date)).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' }).substring(11);
-    }
-
-
     /**
      *  Affichage de la liste de joueurs.
      */
@@ -152,9 +120,70 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             users.map(u => "<p data-score='" + newList[u] + "'>" + u + "</p>").join("");
     }
 
+    /**
+     *  Affichage des messages
+     *  @param  object  msg    { from: auteur, text: texte du message, date: horodatage (ms) }
+     */
+    function afficherMessage(msg) {
+        // si réception du message alors que l'on est déconnecté du service
+        if (!currentUser) return;
+
+        // affichage des nouveaux messages
+        var bcMessages = document.querySelector("#content main");
+
+        // identification de la classe à appliquer pour l'affichage
+        var classe = "";
+
+        // cas des messages privés
+        if (msg.from != null && msg.to != null && msg.from != 0) {
+            classe = "mp";
+            if (msg.from == currentUser) {
+                msg.from += " [privé @" + msg.to + "]";
+            }
+            else {
+                msg.from += " [privé]"
+            }
+        }
+
+        // cas des messages ayant une origine spécifique (soi-même ou le serveur)
+        if (msg.from == currentUser) {
+            classe = "moi";
+        }
+        else if (msg.from == null) {
+            classe = "system";
+            msg.from = "[admin]";
+        }
 
 
+        // affichage de la date format ISO pour avoir les HH:MM:SS finales qu'on extrait ensuite
+        var date = getLocalTime(msg.date);
+        // remplacement des caractères spéciaux par des émoji
+        msg.text = traiterTexte(msg.text);
+        // affichage du message
+        bcMessages.innerHTML += "<p class='" + classe + "'>" + date + " - " + msg.from + " : " + msg.text + "</p>";
+        // scroll pour que le texte ajouté soit visible à l'écran
+        document.querySelector("main > p:last-child").scrollIntoView();
+    };
 
+    function getLocalTime(date) {
+        return (new Date(date)).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' }).substring(11);
+    }
+
+    // traitement des emojis
+    function traiterTexte(txt) {
+        // remplacement de quelques smileys par les :commandes: correspondantes
+        txt = txt.replace(/:[-]?\)/g,':smile:');
+        txt = txt.replace(/:[-]?[Dd]/g,':laugh:');
+        txt = txt.replace(/;[-]?\)/g,':wink:');
+        txt = txt.replace(/:[-]?[oO]/g,':whoa:');
+        txt = txt.replace(/:[-]?\*/g,':bisou:');
+        txt = txt.replace(/<3/g,':coeur:');
+        // remplacement des :commandes: par leur caractère spécial associé
+        for (let sp in specialChars) {
+            txt = txt.replace(new RegExp(sp, "gi"), specialChars[sp]);
+        }
+        return txt;
+    }
 
     /**
      *  Envoi d'un message :
@@ -162,15 +191,25 @@ document.addEventListener("DOMContentLoaded", function(_e) {
      *      - Identification des cas spéciaux : @pseudo ... ou /chifoumi @pseudo :choix:
      *      - Envoi au serveur via la socket
      */
+    function envoyer() {
 
+        var msg = document.getElementById("monMessage").value.trim();
+        if (!msg) return;
 
+        // Cas des messages privés
+        var to = null;
+        if (msg.startsWith("@")) {
+            var i = msg.indexOf(" ");
+            to = msg.substring(1, i);
+            msg = msg.substring(i);
+        }
 
-    function initierDefi(adversaire) {
-        document.getElementById("monMessage").value = "/chifoumi @" + adversaire + " :";
-        document.getElementById("monMessage").focus();
-        completion.reset();
+        sock.emit("message", { to: to, text: msg });
+        // enregistrement de la commande dans l'historique
+        historique.ajouter();
+        // effacement de la zone de saisie
+        document.getElementById("monMessage").value = "";
     }
-
 
     /**
      *  Quitter le chat et revenir à la page d'accueil.
@@ -182,7 +221,6 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             document.getElementById("radio1").checked = true;
         }
     };
-
 
     // Objet singleton gérant l'auto-complétion
     var completion = {
@@ -223,11 +261,51 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         }
     };
 
+    // Objet singleton gérant l'historique des commandes saisies
+    var historique = {
+        // contenu de l'historique
+        content: [],
+        // indice courant lors du parcours
+        index: -1,
+        // sauvegarde de la saisie en cour
+        currentInput: "",
+
+        precedent: function() {
+            if (this.index >= this.content.length - 1) {
+                return;
+            }
+            // sauvegarde de la saisie en cours
+            if (this.index == -1) {
+                this.currentInput = document.getElementById("monMessage").value;
+            }
+            this.index++;
+            document.getElementById("monMessage").value = this.content[this.index];
+            completion.reset();
+        },
+        suivant: function() {
+            if (this.index == -1){
+                return;
+            }
+            this.index--;
+            if (this.index == -1) {
+                document.getElementById("monMessage").value = this.currentInput;
+            }
+            else{
+                document.getElementById("monMessage").value = this.content[this.index];
+            }
+            completion.reset();
+        },
+        ajouter: function() {
+            this.content.splice(0, 0, document.getElementById("monMessage").value);
+            this.index = -1;
+        }
+    }
 
     /**
      *  Mapping des boutons de l'interface avec des fonctions du client.
      */
     document.getElementById("btnConnecter").addEventListener("click", connect);
+    document.getElementById("btnEnvoyer").addEventListener("click", envoyer);
     document.getElementById("btnQuitter").addEventListener("click", quitter);
 
 
@@ -238,6 +316,28 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     document.getElementById("pseudo").addEventListener("keydown", function(e) {
         if (e.keyCode == 13) // touche entrée
             connect();
+    });
+
+    document.getElementById("monMessage").addEventListener("keydown", function(e) {
+        switch (e.which) {
+            case 9 : // tabulation
+                e.preventDefault();     // empêche de perdre le focus
+                completion.next();
+                break;
+            case 38 :   // fleche haut
+                e.preventDefault();     // empêche de faire revenir le curseur au début du texte
+                historique.precedent();
+                break;
+            case 40 :   // fleche bas
+                e.preventDefault();     // par principe
+                historique.suivant();
+                break;
+            case 13 :   // touche entrée
+                console.log("envoi");
+                envoyer();
+            default:
+                completion.reset();
+        }
     });
 
     // Au démarrage : force l'affichage de l'écran de connexion

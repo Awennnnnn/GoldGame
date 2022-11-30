@@ -46,6 +46,7 @@ class Card {
         }
     }
 }
+
 class Player {
     constructor(pseudo,id) {
         this.pseudo = pseudo;
@@ -56,6 +57,7 @@ class Player {
         this.score += points;
     }
 }
+
 class Board {
     constructor(cards) {
         this.board = new Array(8);
@@ -71,6 +73,7 @@ class Board {
         console.log(this.board[0][0].name);
     }
 }
+
 function shuffle(array) {
     let currentIndex = array.length,  randomIndex;
 
@@ -91,7 +94,7 @@ function shuffle(array) {
 // scores des participants
 var scores = {};        // { id -> number, ... }
 // tableau des joueurs
-var joueurs = [];
+var joueurs = {};
 
 
 function instantiateBoard() {
@@ -144,18 +147,16 @@ function instantiateBoard() {
  */
 
 function startGame() {
-    console.log("test") ;
     let card = new Card("mineur","../img/1.png",1,1) ;
     let card2 = new Card("mineur","../img/1.png",1,2) ;
-    console.log(card.compare(card2)) ;
+    //console.log(card.compare(card2)) ;
     const board = instantiateBoard();
-    console.log("joueur : "+ joueurs.length) ;
-    if(joueurs.length < 2 || joueurs.length > 5) {
-        console.log("ici") ;
+    var size = Object.keys(joueurs).length;
+    console.log("joueur : "+ size) ;
+    if(size < 2 || size > 5) {
         return { status: -1, resultat: 'Nombre de joueurs incorrect'} ;
     }
     else {
-        console.log("la") ;
         return { status: 0, resultat: game()} ;
     }
 }
@@ -168,19 +169,20 @@ function game() {
     return joueurs[0] ;
 }
 
-
+function endGame() {
+    if (Object.keys(joueurs).length < 2) {
+        return { status: -1, vainqueur: joueurs[0]} ;
+    }
+    return { status: 0, resultat: 'Partie terminée'} ;
+}
 
 /**
  *  Ajoute l'utilisateur à l'ensemble
  */
 function ajouter(pseudo) {
-    if (joueurs[pseudo]) {
-        return false;
-    };
-    joueurs.push(pseudo);
-    console.log(joueurs);
+    joueurs[pseudo] = pseudo;
     scores[pseudo] = 0;
-    return true;
+    console.log(joueurs);
 }
 
 /**
