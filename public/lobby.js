@@ -62,7 +62,10 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             afficherListe(liste);
         }
     });
-
+    sock.on("board", function(board) {
+        console.log(board);
+        console.log("board");
+    });
     // réception d'un défi
     sock.on("goldgame", function(adversaire) {
         // petit effet spécial (class "buzz" à ajouter pour faire vibrer l'affichage)
@@ -82,7 +85,12 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         p.appendChild(btnRepondre);
         document.querySelector("#content main").appendChild(p);
     });
-
+    sock.on("turn", function(turn){
+        if(turn.player== currentUser){
+            console.log(turn);
+            console.log("turn");
+        }
+    })
     // gestion des déconnexions de la socket --> retour à l'accueil
     sock.on("disconnect", function(reason) {
         console.log("socket déconnectée : " + reason);

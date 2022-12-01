@@ -16,7 +16,7 @@ class Card {
      */
     compare(card) {
         if(this.name == "pépite" && card.name == "mineur") {
-            if(this.value < card.value) {
+            if(this.value <= card.value) {
                 return [this.value, card.color] ;
             }else {
                 return 0 ;
@@ -42,20 +42,39 @@ class Card {
             return -3 ;
         }
         if(this.name == "dynamite" || card.name == "dynamite") {
-            return 4 ;
+            return -4 ;
         }
     }
 }
 
-class Player {
+class team {
     constructor(pseudo,id) {
         this.pseudo = pseudo;
         this.score = 0;
-        this.id = id;
+        this.colors = [] ;
+        switch (id) {
+            case 0:
+                this.colors.push("bleu");
+                break
+            case 1:
+                this.colors.push("rouge");
+                break
+            case 2:
+                this.colors.push("vert");
+                break
+            case 3:
+                this.colors.push("orange");
+                break
+            case 4 :
+                this.colors.push("jaune");
+                break
+        }
+
     }
     increaseScore(points){
         this.score += points;
     }
+
 }
 
 class Board {
@@ -64,13 +83,27 @@ class Board {
         for (let i = 0; i < 8; i++) {
             this.board[i] = new Array(8);
         }
-        //shuffle(cards);
+        shuffle(cards);
         for (let i = 0; i < 8; i++) {
             for (let j = 0; j < 8; j++) {
                 this.board[i][j] = cards[i * 8 + j];
             }
         }
         console.log(this.board[0][0].name);
+    }
+    getCard(x,y){
+        return this.board[x][y];
+    }
+    removeCard(...card){
+        for(cards of card){
+            for (let i = 0; i < 8; i++) {
+                for (let j = 0; j < 8; j++) {
+                    if(this.board[i][j] == card){
+                        this.board[i][j] = null;
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -138,6 +171,17 @@ function instantiateBoard() {
     return new Board(cards) ;
 
 }
+function testComparaisons(board) {
+    for(var i = 0; i < 8; i++) {
+        for(var j = 0; j < 8; j++) {
+            for(var k = 0; k < 8; k++) {
+                for(var l = 0; l < 8; l++) {
+                    console.log(board.board[i][j],"\n", board.board[i][j].compare(board.board[k][l]),"\n", board.board[k][l]) ;
+                }
+            }
+        }
+    }
+}
 
 /**
  *  Enregistre un défi ou résoud une bataille entre deux joueurs.
@@ -150,23 +194,87 @@ function startGame() {
     let card = new Card("mineur","../img/1.png",1,1) ;
     let card2 = new Card("mineur","../img/1.png",1,2) ;
     //console.log(card.compare(card2)) ;
-    const board = instantiateBoard();
+
     var size = Object.keys(joueurs).length;
     console.log("joueur : "+ size) ;
+    //testComparaisons(board) ;
+
     if(size < 2 || size > 5) {
         return { status: -1, resultat: 'Nombre de joueurs incorrect'} ;
     }
     else {
-        return { status: 0, resultat: game()} ;
+        console.log("lancement bon") ;
+        let teams = [];
+        let i = 0;
+        for(let nickname in joueurs) {
+            console.log(nickname);
+            teams.push(new team(nickname,i)) ;
+            i++ ;
+            if(size==2) {
+                teams.push(new team(nickname,i)) ;
+                i++ ;
+            }
+        }
+        if(size==2) {
+            teams.push(new team("neutre",i)) ;
+        }
+
+        const board = instantiateBoard();
+        return { status: 0, board: board,teams : teams} ;
     }
 }
 
-function game() {
-    let tabJoueur = [];
-    for(let i = 0; i < joueurs.size; i++) {
-        tabJoueur.push(new Player(joueurs[i],i)) ;
+function game(board,teams) {
+
+    for(var j = 0 ; j < board.size/2/teams.size ; j++) {
+        for(joueur of teams) {
+            turn(board,joueur,teams) ;
+        }
     }
     return joueurs[0] ;
+}
+
+function turn(board,joueur,tabJoueur) {
+    //*********remplacer quand on aura la méthode*********\\
+    let card = board.drawCard() ;
+    let card2 = board.drawCard() ;
+    //****************************************************\\
+    let res = card.compare(card2) ;
+    switch (res) {
+        case 0 :
+            board.removeCard(card, card2);
+            break;
+        case -1 :
+            board.removeCard(card2);
+            break;
+        case -2 :
+            board.removeCard(card);
+            break;
+        case -4 :
+            board.removeCard(card, card2);
+            break;
+        default :
+            switch (res[1]) {
+                case 'bleu' :
+                    tabJoueur[0].increaseScore(res[0]);
+                    break;
+                case 'rouge' :
+                    tabJoueur[1].increaseScore(res[0]);
+                    break;
+                case 'vert' :
+                    tabJoueur[2].increaseScore(res[0]);
+                    break;
+                case 'orange' :
+                    tabJoueur[3].increaseScore(res[0]);
+                    break;
+                case 'jaune' :
+                    tabJoueur[4].increaseScore(res[0]);
+                    break;
+            }
+            break;
+
+    }
+
 }
 
 function endGame() {
@@ -182,7 +290,7 @@ function endGame() {
 function ajouter(pseudo) {
     joueurs[pseudo] = pseudo;
     scores[pseudo] = 0;
-    console.log(joueurs);
+    console.log("joeur ajouté : ", joueurs);
 }
 
 /**

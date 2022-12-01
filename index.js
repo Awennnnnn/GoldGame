@@ -110,14 +110,30 @@ io.on('connection', function (socket) {
      *  Réception d'une demande de défi
      */
     socket.on("goldgame", function(data) {
-        var res = goldgame.startGame();
-
+        const res = goldgame.startGame();
+        console.log(res) ;
+        console.log(clients);
+        io.emit("board", res);
         switch (res.status) {
             case -1 : console.log("Pas assez de joueur"); break;
             case 0:
                 io.emit("bienvenue", null);
                 console.log('y a assez de joueur');
-                //socket.broadcast.emit("goldgame", {date: Date.now() });
+                socket.broadcast.emit("goldgame", {date: Date.now() });
+                let turn = 1 ;
+                while(1) {
+                    for(let i = 0 ; i < 5 ; i++) {
+                        console.log("teampseudo : " + res.teams[i].pseudo);
+                        if(res.teams[i].pseudo == "neutre") {
+                            continue ;
+                        }
+                        socket.broadcast.emit("turn", {player : res.teams[i], text: "C'est à vous de jouer" + turn });
+                    }
+                    turn++ ;
+                    if(turn > 5) {
+                        break ;
+                    }
+                }
         }
     });
 
