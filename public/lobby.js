@@ -33,18 +33,13 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     // réception du message de bienvenue
     sock.on("bienvenue", function(liste) {
         if (currentUser) {
+            // retirer tout l'affichage précédent
             // on change l'affichage du bouton
             document.getElementById("btnConnecter").value = "Se connecter";
             document.getElementById("btnConnecter").disabled = false;
-
             // on vide les zones de saisie
-            document.querySelector("#content main").innerHTML = "";
-            document.getElementById("monMessage").value = "";
-            document.getElementById("login").innerHTML = currentUser;
+            //document.getElementById("login").innerHTML = currentUser;
             document.getElementById("radio2").checked = true;
-
-            document.getElementById("monMessage").focus();
-            afficherListe(liste);
         }
     });
     // réception d'une erreur de connexion
@@ -60,6 +55,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             afficherMessage(msg);
         }
     });
+
     // réception de la mise à jour d'une liste
     sock.on("liste", function(liste) {
         if (currentUser) {
@@ -68,8 +64,9 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     });
 
     // réception d'un défi
-    sock.on("chifoumi", function(adversaire) {
+    sock.on("goldgame", function(adversaire) {
         // petit effet spécial (class "buzz" à ajouter pour faire vibrer l'affichage)
+        console.log("caca");
         document.getElementById("content").classList.add("buzz");
         setTimeout(function() {
             document.getElementById("content").classList.remove("buzz");
@@ -86,17 +83,14 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         document.querySelector("#content main").appendChild(p);
     });
 
-    sock.on("goldgame", function() {
-        console.log("goldgame client recu");
-        start();
-    });
-
     // gestion des déconnexions de la socket --> retour à l'accueil
     sock.on("disconnect", function(reason) {
+        console.log("socket déconnectée : " + reason);
         currentUser = null;
         document.getElementById("radio1").checked = true;
         document.getElementById("pseudo").focus();
     });
+
 
     /**
      *  Connexion de l'utilisateur au chat.
@@ -107,12 +101,24 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         if (! user) return;
         currentUser = user;
         // ouverture de la connexion
-        console.log("sock emit login");
         sock.emit("login", user);
         document.getElementById("btnConnecter").value = "En attente...";
         document.getElementById("btnConnecter").disabled = true;
+        sock.emit("goldgame", user);
     }
 
+    /**
+     *  Affichage de la liste de joueurs.
+     */
+    function afficherListe(newList) {
+        // liste des joueurs
+        users = Object.keys(newList);
+        // tri des joueurs en fonction de leur classement
+        users.sort(function(u1, u2) { return newList[u2] - newList[u1]; });
+        // affichage en utilisant l'attribut personnalisé data-score
+        document.querySelector("#content aside").innerHTML =
+            users.map(u => "<p data-score='" + newList[u] + "'>" + u + "</p>").join("");
+    }
 
     /**
      *  Affichage des messages
@@ -147,10 +153,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             classe = "system";
             msg.from = "[admin]";
         }
-        else if (msg.from === 0) {
-            classe = "chifoumi";
-            msg.from = "[chifoumi]";
-        }
+
 
         // affichage de la date format ISO pour avoir les HH:MM:SS finales qu'on extrait ensuite
         var date = getLocalTime(msg.date);
@@ -162,11 +165,9 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         document.querySelector("main > p:last-child").scrollIntoView();
     };
 
-
     function getLocalTime(date) {
         return (new Date(date)).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' }).substring(11);
     }
-
 
     // traitement des emojis
     function traiterTexte(txt) {
@@ -184,30 +185,6 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         return txt;
     }
 
-
-    /**
-     *  Affichage de la liste de joueurs.
-     */
-    function afficherListe(newList) {
-        // liste des joueurs
-        users = Object.keys(newList);
-        // tri des joueurs en fonction de leur classement
-        users.sort(function(u1, u2) { return newList[u2] - newList[u1]; });
-        // affichage en utilisant l'attribut personnalisé data-score
-        document.querySelector("#content aside").innerHTML =
-            users.map(u => "<p data-score='" + newList[u] + "'>" + u + "</p>").join("");
-    }
-
-    function start() {
-        console.log("start");
-        // retirer tout l'affichage précédent
-        sock.emit("goldgame");
-        window.location.replace("./game.html");
-        sock.emit("goldgame");
-    }
-
-
-
     /**
      *  Envoi d'un message :
      *      - Récupération du message dans la zone de saisie.
@@ -217,31 +194,22 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     function envoyer() {
 
         var msg = document.getElementById("monMessage").value.trim();
-        console.log("envoyer ", msg);
         if (!msg) return;
 
-        // Cas d'un goldgame
-        console.log("test ",msg.startsWith("/goldgame")) ;
-        if (msg.startsWith("/goldgame")) {
-            sock.emit("goldgame");
+        // Cas des messages privés
+        var to = null;
+        if (msg.startsWith("@")) {
+            var i = msg.indexOf(" ");
+            to = msg.substring(1, i);
+            msg = msg.substring(i);
         }
-        else {
-            // envoi
-            sock.emit("message", { to: to, text: msg });
-        }
+
+        sock.emit("message", { to: to, text: msg });
         // enregistrement de la commande dans l'historique
         historique.ajouter();
         // effacement de la zone de saisie
         document.getElementById("monMessage").value = "";
     }
-
-
-    function initierDefi(adversaire) {
-        document.getElementById("monMessage").value = "/chifoumi @" + adversaire + " :";
-        document.getElementById("monMessage").focus();
-        completion.reset();
-    }
-
 
     /**
      *  Quitter le chat et revenir à la page d'accueil.
@@ -253,7 +221,6 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             document.getElementById("radio1").checked = true;
         }
     };
-
 
     // Objet singleton gérant l'auto-complétion
     var completion = {
@@ -334,14 +301,14 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         }
     }
 
-
     /**
      *  Mapping des boutons de l'interface avec des fonctions du client.
      */
     document.getElementById("btnConnecter").addEventListener("click", connect);
-    document.getElementById("btnQuitter").addEventListener("click", quitter);
     document.getElementById("btnEnvoyer").addEventListener("click", envoyer);
-    document.getElementById("btnStart").addEventListener("click", start);
+    document.getElementById("btnQuitter").addEventListener("click", quitter);
+
+
 
     /**
      *  Ecouteurs clavier
@@ -350,8 +317,9 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         if (e.keyCode == 13) // touche entrée
             connect();
     });
+
     document.getElementById("monMessage").addEventListener("keydown", function(e) {
-        switch (e.keyCode) {
+        switch (e.which) {
             case 9 : // tabulation
                 e.preventDefault();     // empêche de perdre le focus
                 completion.next();
@@ -365,14 +333,10 @@ document.addEventListener("DOMContentLoaded", function(_e) {
                 historique.suivant();
                 break;
             case 13 :   // touche entrée
+                console.log("envoi");
                 envoyer();
             default:
                 completion.reset();
-        }
-    });
-    document.querySelector("#content aside").addEventListener("dblclick", function(e) {
-        if (e.target.tagName == "P") {
-            initierDefi(e.target.innerHTML);
         }
     });
 
