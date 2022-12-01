@@ -33,13 +33,18 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     // réception du message de bienvenue
     sock.on("bienvenue", function(liste) {
         if (currentUser) {
-            // retirer tout l'affichage précédent
             // on change l'affichage du bouton
             document.getElementById("btnConnecter").value = "Se connecter";
             document.getElementById("btnConnecter").disabled = false;
+
             // on vide les zones de saisie
-            //document.getElementById("login").innerHTML = currentUser;
+            document.querySelector("#content main").innerHTML = "";
+            document.getElementById("monMessage").value = "";
+            document.getElementById("login").innerHTML = currentUser;
             document.getElementById("radio2").checked = true;
+
+            document.getElementById("monMessage").focus();
+            afficherListe(liste);
         }
     });
     // réception d'une erreur de connexion
@@ -69,12 +74,14 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     // réception d'un défi
     sock.on("goldgame", function(adversaire) {
         // petit effet spécial (class "buzz" à ajouter pour faire vibrer l'affichage)
-        console.log("caca");
+        document.getElementById("btnConnecter").disabled = true;
         document.getElementById("content").classList.add("buzz");
+        console.log("caca");
+
         setTimeout(function() {
             document.getElementById("content").classList.remove("buzz");
         }, 500);
-
+/*
         var btnRepondre = document.createElement("button");
         btnRepondre.innerHTML = "lui répondre";
         btnRepondre.addEventListener("click", function() { initierDefi(adversaire); });
@@ -83,7 +90,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         p.innerHTML = getLocalTime(new Date()) +
             " - [chifoumi] : " + adversaire + " te défie à Rock-Paper-Scissors-Lizard-Spock ";
         p.appendChild(btnRepondre);
-        document.querySelector("#content main").appendChild(p);
+        document.querySelector("#content main").appendChild(p);*/
     });
     sock.on("turn", function(turn){
         if(turn.player== currentUser){
@@ -112,7 +119,12 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         sock.emit("login", user);
         document.getElementById("btnConnecter").value = "En attente...";
         document.getElementById("btnConnecter").disabled = true;
-        sock.emit("goldgame", user);
+
+    }
+
+    function start () {
+        console.log("start");
+        sock.emit("goldgame", currentUser);
     }
 
     /**
@@ -314,6 +326,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
      */
     document.getElementById("btnConnecter").addEventListener("click", connect);
     document.getElementById("btnEnvoyer").addEventListener("click", envoyer);
+    document.getElementById("btnStart").addEventListener("click", start);
     document.getElementById("btnQuitter").addEventListener("click", quitter);
 
 

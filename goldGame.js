@@ -74,7 +74,6 @@ class team {
     increaseScore(points){
         this.score += points;
     }
-
 }
 
 class Board {
@@ -128,7 +127,8 @@ function shuffle(array) {
 var scores = {};        // { id -> number, ... }
 // tableau des joueurs
 var joueurs = {};
-
+//tableau des joueurs en jeu
+var inGame = {};
 
 function instantiateBoard() {
     let cards = [] ;
@@ -194,12 +194,11 @@ function startGame() {
     let card = new Card("mineur","../img/1.png",1,1) ;
     let card2 = new Card("mineur","../img/1.png",1,2) ;
     //console.log(card.compare(card2)) ;
-
+    const board = instantiateBoard();
     var size = Object.keys(joueurs).length;
+    var sizeInGame = Object.keys(inGame).length;
     console.log("joueur : "+ size) ;
-    //testComparaisons(board) ;
-
-    if(size < 2 || size > 5) {
+    if(size - sizeInGame < 2 || size - sizeInGame > 5) {
         return { status: -1, resultat: 'Nombre de joueurs incorrect'} ;
     }
     else {
@@ -225,7 +224,11 @@ function startGame() {
 }
 
 function game(board,teams) {
-
+    for (let c in joueurs) {
+        if (inGame[c] == undefined) {
+            inGame[c] = joueurs[c];
+        }
+    }
     for(var j = 0 ; j < board.size/2/teams.size ; j++) {
         for(joueur of teams) {
             turn(board,joueur,teams) ;
@@ -233,7 +236,6 @@ function game(board,teams) {
     }
     return joueurs[0] ;
 }
-
 function turn(board,joueur,tabJoueur) {
     //*********remplacer quand on aura la méthode*********\\
     let card = board.drawCard() ;
@@ -276,7 +278,6 @@ function turn(board,joueur,tabJoueur) {
     }
 
 }
-
 function endGame() {
     if (Object.keys(joueurs).length < 2) {
         return { status: -1, vainqueur: joueurs[0]} ;
@@ -290,7 +291,7 @@ function endGame() {
 function ajouter(pseudo) {
     joueurs[pseudo] = pseudo;
     scores[pseudo] = 0;
-    console.log("joeur ajouté : ", joueurs);
+    console.log(joueurs);
 }
 
 /**

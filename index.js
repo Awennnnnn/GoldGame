@@ -72,7 +72,7 @@ io.on('connection', function (socket) {
         // scores
         var scores = JSON.parse(goldgame.scoresJSON());
         // envoi d'un message de bienvenue à ce client
-
+        socket.emit("bienvenue", scores);
         // envoi aux autres clients
         socket.broadcast.emit("message", { from: null, to: null, text: currentID + " a rejoint le lobby", date: Date.now() });
         // envoi de la nouvelle liste à tous les clients connectés
@@ -115,9 +115,11 @@ io.on('connection', function (socket) {
         console.log(clients);
         io.emit("board", res);
         switch (res.status) {
-            case -1 : console.log("Pas assez de joueur"); break;
+            case -1 :
+                socket.emit("message", { from: null, to: currentID, text: "Aucun autre joueur n'est disponible pour le moment", date: Date.now() });
+                break;
             case 0:
-                io.emit("bienvenue", null);
+                io.emit("message", { from: null, to: null, text: "Début du jeu", date: Date.now() });
                 console.log('y a assez de joueur');
                 socket.broadcast.emit("goldgame", {date: Date.now() });
                 let turn = 1 ;
