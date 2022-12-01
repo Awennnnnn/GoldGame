@@ -141,6 +141,7 @@ function instantiateBoard() {
         }
     }
     console.log(cards.length) ;
+    return new Board(cards) ;
 }
 
 /**
@@ -155,8 +156,7 @@ function startGame() {
     let card = new Card("mineur","../img/1.png",1,1) ;
     let card2 = new Card("mineur","../img/1.png",1,2) ;
     console.log(card.compare(card2)) ;
-    let cards = instantiateBoard() ;
-    const board = new Board(cards);
+    const board = instantiateBoard()
     if(joueurs.size < 2 || joueurs.size > 5) {
         return { status: -1, message: 'Nombre de joueurs incorrect'} ;
     }
