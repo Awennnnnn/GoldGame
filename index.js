@@ -23,7 +23,7 @@ app.get('/', function(req, res) {
  ***************************************************************/
 
 var clients = {};       // { id -> socket, ... }
-
+var inGame = {};        // { id -> socket, ... }
 
 /***************************************************************
  *              Gestion des défis Chi-Fou-Mi
@@ -72,7 +72,7 @@ io.on('connection', function (socket) {
         // scores
         var scores = JSON.parse(goldgame.scoresJSON());
         // envoi d'un message de bienvenue à ce client
-
+        socket.emit("bienvenue", scores);
         // envoi aux autres clients
         socket.broadcast.emit("message", { from: null, to: null, text: currentID + " a rejoint le lobby", date: Date.now() });
         // envoi de la nouvelle liste à tous les clients connectés
@@ -113,10 +113,17 @@ io.on('connection', function (socket) {
         var res = goldgame.startGame();
 
         switch (res.status) {
-            case -1 : console.log("Pas assez de joueur"); break;
+            case -1 :
+                socket.emit("message", { from: null, to: currentID, text: "Aucun autre joueur n'est disponible pour le moment", date: Date.now() });
+                break;
             case 0:
-                io.emit("bienvenue", null);
-                console.log('y a assez de joueur');
+                io.emit("message", { from: null, to: null, text: "Début du jeu", date: Date.now() });
+                /*for (let c in clients) {
+                    inGame[c] = clients[c];
+
+                }
+                */
+                break;
                 //socket.broadcast.emit("goldgame", {date: Date.now() });
         }
     });

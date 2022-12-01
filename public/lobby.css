@@ -197,6 +197,7 @@ input[type=radio]:checked + div {
     width: 100vw;
     height: 100vh;
 }
+
 #logScreen > div {
     text-align: center;
     width: 300px;
@@ -212,15 +213,16 @@ input[type=radio]:checked + div {
     box-shadow: 10px 10px 10px #000;
     padding-top: 20px;
 }
+
 #logScreen input {
     padding: 3px;
     font-size: 80%;
     margin: 10px;
 }
+
 #logScreen #pseudo {
     width: 80%;
 }
-
 
 /** Animation BUZZ **/
 .buzz {
@@ -230,6 +232,7 @@ input[type=radio]:checked + div {
     animation-fill-mode: forwards;
     animation-iteration-count: 5;
 }
+
 @keyframes buzz {
     0% {
         transform: translate(-50%, -50%);

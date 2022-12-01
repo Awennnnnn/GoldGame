@@ -95,7 +95,8 @@ function shuffle(array) {
 var scores = {};        // { id -> number, ... }
 // tableau des joueurs
 var joueurs = {};
-
+//tableau des joueurs en jeu
+var inGame = {};
 
 function instantiateBoard() {
     let cards = [] ;
@@ -152,8 +153,9 @@ function startGame() {
     //console.log(card.compare(card2)) ;
     const board = instantiateBoard();
     var size = Object.keys(joueurs).length;
+    var sizeInGame = Object.keys(inGame).length;
     console.log("joueur : "+ size) ;
-    if(size < 2 || size > 5) {
+    if(size - sizeInGame < 2 || size - sizeInGame > 5) {
         return { status: -1, resultat: 'Nombre de joueurs incorrect'} ;
     }
     else {
@@ -161,12 +163,18 @@ function startGame() {
     }
 }
 
+
 function game() {
+    for (let c in joueurs) {
+        if (inGame[c] == undefined) {
+            inGame[c] = joueurs[c];
+        }
+    }
     let tabJoueur = [];
     for(let i = 0; i < joueurs.size; i++) {
         tabJoueur.push(new Player(joueurs[i],i)) ;
     }
-    return joueurs[0] ;
+    return joueurs[0];
 }
 
 function endGame() {
@@ -194,7 +202,6 @@ function supprimer(pseudo) {
     // suppression des scores
     delete scores[pseudo];
     // suppression
-
 }
 
 /**
