@@ -51,22 +51,21 @@ class team {
     constructor(pseudo,id) {
         this.pseudo = pseudo;
         this.score = 0;
-        this.colors = [] ;
         switch (id) {
             case 0:
-                this.colors.push("bleu");
+                this.color = "bleu" ;
                 break
             case 1:
-                this.colors.push("rouge");
+                this.color = "rouge" ;
                 break
             case 2:
-                this.colors.push("vert");
+                this.color = "vert" ;
                 break
             case 3:
-                this.colors.push("orange");
+                this.color = "orange" ;
                 break
             case 4 :
-                this.colors.push("jaune");
+                this.color = "jaune" ;
                 break
         }
 
@@ -93,8 +92,8 @@ class Board {
     getCard(x,y){
         return this.board[x][y];
     }
-    removeCard(...card){
-        for(cards of card){
+    removeCard(...cards){
+        for(let card of cards){
             for (let i = 0; i < 8; i++) {
                 for (let j = 0; j < 8; j++) {
                     if(this.board[i][j] == card){
@@ -236,26 +235,32 @@ function game(board,teams) {
     }
     return joueurs[0] ;
 }
-function turn(board,joueur,tabJoueur) {
+function turn(board,joueur,tabJoueur, carteX, carteY) {
     //*********remplacer quand on aura la méthode*********\\
-    let card = board.drawCard() ;
-    let card2 = board.drawCard() ;
+    let card = board.getCard(carteX[0],carteY[0]) ;
+    let card2 = board.getCard(carteX[1],carteY[1]) ;
+
     //****************************************************\\
     let res = card.compare(card2) ;
     switch (res) {
         case 0 :
+            console.log("0") ;
             board.removeCard(card, card2);
             break;
         case -1 :
+            console.log("-1") ;
             board.removeCard(card2);
             break;
         case -2 :
+            console.log("-2") ;
             board.removeCard(card);
             break;
         case -4 :
+            console.log("-4") ;
             board.removeCard(card, card2);
             break;
         default :
+            console.log("default") ;
             switch (res[1]) {
                 case 'bleu' :
                     tabJoueur[0].increaseScore(res[0]);
@@ -276,7 +281,7 @@ function turn(board,joueur,tabJoueur) {
             break;
 
     }
-
+    return board ;
 }
 function endGame() {
     if (Object.keys(joueurs).length < 2) {
@@ -316,4 +321,4 @@ function scoresJSON() {
 
 
 // Définition des fonctions exportées
-module.exports = { ajouter, supprimer, scoresJSON, startGame};
+module.exports = { ajouter, supprimer, scoresJSON, startGame, turn};
