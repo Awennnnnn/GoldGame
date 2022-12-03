@@ -8,6 +8,8 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     // utilisateur courant
     var currentUser = null;
 
+    var inGame = false;
+
     // tous les utilisateurs (utile pour la complétion)
     var users = [];
 
@@ -33,12 +35,14 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     // réception du message de bienvenue
     sock.on("bienvenue", function(liste) {
         if (currentUser) {
+            console.log("Bienvenue " + currentUser);
             // on change l'affichage du bouton
             document.getElementById("btnConnecter").value = "Se connecter";
             document.getElementById("btnConnecter").disabled = false;
 
             // on vide les zones de saisie
             document.querySelector("#content main").innerHTML = "";
+            document.querySelector("#content2 main").innerHTML = "";
             document.getElementById("monMessage").value = "";
             document.getElementById("login").innerHTML = currentUser;
             document.getElementById("radio2").checked = true;
@@ -69,35 +73,46 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     });
 
     // réception d'un défi
-    sock.on("goldgame", function(adversaire) {
+    sock.on("goldgame", function(liste) {
         // petit effet spécial (class "buzz" à ajouter pour faire vibrer l'affichage)
-        document.getElementById("btnConnecter").disabled = true;
-        document.getElementById("content").classList.add("buzz");
-        console.log("caca");
-
+        inGame = true;
+        document.getElementById("radio3").checked = true;
+        document.getElementById("content2").classList.add("buzz");
+        document.getElementById("loginInGame").innerHTML = currentUser;
+        setMessages();
         setTimeout(function() {
-            document.getElementById("content").classList.remove("buzz");
+            document.getElementById("content2").classList.remove("buzz");
         }, 500);
-/*
-        var btnRepondre = document.createElement("button");
-        btnRepondre.innerHTML = "lui répondre";
-        btnRepondre.addEventListener("click", function() { initierDefi(adversaire); });
-        var p = document.createElement("p");
-        p.classList.add("chifoumi");
-        p.innerHTML = getLocalTime(new Date()) +
-            " - [chifoumi] : " + adversaire + " te défie à Rock-Paper-Scissors-Lizard-Spock ";
-        p.appendChild(btnRepondre);
-        document.querySelector("#content main").appendChild(p);*/
+        document.querySelector("#content2 main").innerHTML = "";
+
+        afficherListe(liste);
+
     });
 
     // gestion des déconnexions de la socket --> retour à l'accueil
     sock.on("disconnect", function(reason) {
         console.log("socket déconnectée : " + reason);
+        inGame = false;
         currentUser = null;
         document.getElementById("radio1").checked = true;
         document.getElementById("pseudo").focus();
+        setMessages();
     });
 
+    function setMessages () {
+        if (!inGame) {
+            let msgText = document.getElementsByClassName("inputmsg")[1];
+            msgText.id = " ";
+            let msgText2 = document.getElementsByClassName("inputmsg")[0];
+            msgText2.id = "monMessage";
+        } else {
+            let msgText = document.getElementsByClassName("inputmsg")[0];
+            msgText.removeAttribute("id");
+            let msgText2 = document.getElementsByClassName("inputmsg")[1];
+            msgText2.setAttribute("id", "monMessage");
+        }
+        document.getElementById("monMessage").focus();
+    }
 
     /**
      *  Connexion de l'utilisateur au chat.
@@ -111,7 +126,6 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         sock.emit("login", user);
         document.getElementById("btnConnecter").value = "En attente...";
         document.getElementById("btnConnecter").disabled = true;
-
     }
 
     function start () {
@@ -128,8 +142,14 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         // tri des joueurs en fonction de leur classement
         users.sort(function(u1, u2) { return newList[u2] - newList[u1]; });
         // affichage en utilisant l'attribut personnalisé data-score
-        document.querySelector("#content aside").innerHTML =
-            users.map(u => "<p data-score='" + newList[u] + "'>" + u + "</p>").join("");
+        if (inGame) {
+            document.querySelector("#content2 aside").innerHTML =
+                users.map(u => "<p data-score='" + newList[u] + "'>" + u + "</p>").join("");
+        }
+        else {
+            document.querySelector("#content aside").innerHTML =
+                users.map(u => "<p data-score='" + newList[u] + "'>" + u + "</p>").join("");
+        }
     }
 
     /**
@@ -139,10 +159,13 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     function afficherMessage(msg) {
         // si réception du message alors que l'on est déconnecté du service
         if (!currentUser) return;
-
+        var bcMessages;
         // affichage des nouveaux messages
-        var bcMessages = document.querySelector("#content main");
-
+        if (inGame) {
+            bcMessages = document.querySelector("#content2 main");
+        } else {
+            bcMessages = document.querySelector("#content main");
+        }
         // identification de la classe à appliquer pour l'affichage
         var classe = "";
 
@@ -165,7 +188,6 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             classe = "system";
             msg.from = "[admin]";
         }
-
 
         // affichage de la date format ISO pour avoir les HH:MM:SS finales qu'on extrait ensuite
         var date = getLocalTime(msg.date);
@@ -204,10 +226,10 @@ document.addEventListener("DOMContentLoaded", function(_e) {
      *      - Envoi au serveur via la socket
      */
     function envoyer() {
-
         var msg = document.getElementById("monMessage").value.trim();
-        if (!msg) return;
-
+        if (!msg) {
+            return;
+        }
         // Cas des messages privés
         var to = null;
         if (msg.startsWith("@")) {
@@ -231,8 +253,26 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             currentUser = null;
             sock.emit("logout");
             document.getElementById("radio1").checked = true;
+            inGame = false;
+            setMessages();
+
         }
     };
+
+    /**
+     * Quitter la partie
+     */
+    function leaveGame() {
+        if (confirm("Quitter la partie ?")) {
+            //sock.emit("leavegame");
+            inGame = false;
+            console.log ("leavegame");
+            document.getElementById("radio2").checked = true;
+            setMessages();
+
+        }
+    }
+
 
     // Objet singleton gérant l'auto-complétion
     var completion = {
@@ -317,9 +357,11 @@ document.addEventListener("DOMContentLoaded", function(_e) {
      *  Mapping des boutons de l'interface avec des fonctions du client.
      */
     document.getElementById("btnConnecter").addEventListener("click", connect);
-    document.getElementById("btnEnvoyer").addEventListener("click", envoyer);
+    document.getElementsByClassName("btnEnvoyer")[0].addEventListener("click", envoyer);
+    document.getElementsByClassName("btnEnvoyer")[1].addEventListener("click", envoyer);
     document.getElementById("btnStart").addEventListener("click", start);
-    document.getElementById("btnQuitter").addEventListener("click", quitter);
+    document.getElementsByClassName("btnQuitter")[0].addEventListener("click", quitter);
+    document.getElementsByClassName("btnQuitter")[1].addEventListener("click", leaveGame);
 
 
 
@@ -331,7 +373,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             connect();
     });
 
-    document.getElementById("monMessage").addEventListener("keydown", function(e) {
+    function actionClavier(e) {
         switch (e.which) {
             case 9 : // tabulation
                 e.preventDefault();     // empêche de perdre le focus
@@ -351,7 +393,10 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             default:
                 completion.reset();
         }
-    });
+    }
+
+    document.getElementsByClassName("inputmsg")[0].addEventListener("keydown", actionClavier);
+    document.getElementsByClassName("inputmsg")[1].addEventListener("keydown", actionClavier);
 
     // Au démarrage : force l'affichage de l'écran de connexion
     document.getElementById("radio1").checked = true;

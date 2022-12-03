@@ -78,7 +78,21 @@ div {
     background-color: beige;
     padding: 10px;
 }
-#content h2, #content h3 {
+
+#content2 {
+    position: absolute;
+    top: 11%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    -webkit-transform: translate(-50%, -50%);
+    -ms-transform: translate(-50%, -50%);
+    height: 200px;
+    width: 750px;
+    background-color: beige;
+    padding: 10px;
+}
+
+#content h2, #content h3 , #content2 h2, #content2 h3 {
     position: absolute;
     background-color: inherit;
     height: 22px;
@@ -91,17 +105,28 @@ div {
     border-left: inherit;
     border-right: inherit;
 }
-#content h2 {
+#content h2{
     top: -22px;
     left: -1px;
 }
-#content h3 {
+
+#content2 h2{
+    border-radius: 0 0 5px 5px;
+    right: 490px;
+    top: 197px;
+    /*transform-origin: left center;
+    transform: translate(100%) rotate(0deg);
+*/
+}
+
+#content h3, #content2 h3 {
     right: -11px;
     top: -12px;
     transform-origin: left center;
     transform: translate(100%) rotate(90deg);
 }
-#content main {
+
+#content main , #content2 main {
     position: relative;
     height: calc(100% - 30px);
     width: calc(100% - 170px);
@@ -109,30 +134,29 @@ div {
     overflow-y: scroll;
     line-height: 1.2;
 }
-#content main p {
+
+#content main p , #content2 main p {
     line-height: 1;
     font-size: 16px;
     margin: 3px;
 }
-#content main .mp {
+#content main .mp , #content2 main .mp {
     color: darkblue;
 }
-#content main .moi {
+#content main .moi , #content2 main .moi {
     color: green;
 }
-#content main .system {
+#content main .system , #content2 main .system {
     color: orange;
 }
-#content main .chifoumi {
-    color: blueviolet;
-}
-#content main img {
+
+#content main img , #content2 main img {
     max-width: 50%;
     vertical-align: text-top;
 }
 
 /** Pied de zone de chat */
-#content footer {
+#content footer , #content2 footer {
     position: absolute;
     bottom: 0;
     padding: 2px 0 6px 0;
@@ -140,18 +164,18 @@ div {
     background-color: inherit;
 }
 
-#content footer input {
+#content footer input , #content2 footer input {
     font-size: 15px;
 }
-#content > footer input:first-child {
+#content > footer input:first-child , #content2 > footer input:first-child {
     width: calc(100% - 180px);
     font-size: 12px;
 }
-#content > footer input:last-child {
+#content > footer input:last-child , #content2 > footer input:last-child {
     float: right;
 }
 
-#content aside {
+#content aside , #content2 aside {
     width: 160px;
     float: right;
     margin: 0px;
@@ -161,22 +185,22 @@ div {
     line-height: 1.2;
     font-size: 14px;
 }
-#content aside p {
+#content aside p , #content2 aside p {
     cursor: pointer;
     margin: 0;
     padding: 0;
 }
-#content aside p[data-score]:after {
+#content aside p[data-score]:after , #content2 aside p[data-score]:after {
     content: ' [' attr(data-score) ' pts]';
     float: right;
 }
-#content aside p[data-score]:nth-child(1):before {
+#content aside p[data-score]:nth-child(1):before , #content2 aside p[data-score]:nth-child(1):before {
     content: '\01F947';
 }
-#content aside p[data-score]:nth-child(2):before {
+#content aside p[data-score]:nth-child(2):before , #content2 aside p[data-score]:nth-child(2):before {
     content: '\01F948';
 }
-#content aside p[data-score]:nth-child(3):before {
+#content aside p[data-score]:nth-child(3):before , #content2 aside p[data-score]:nth-child(3):before {
     content: '\01F949';
 }
 
@@ -248,18 +272,6 @@ input[type=radio]:checked + div {
     }
 }
 
-canvas {
-    width: 100vw;
-    height:100vh;
-    position: absolute;
-    top: 0;
-    left: 0;
-    border: none;
-    box-sizing: border-box;
-    background-color: #000;
-}
 
-lobby {
-    background: rgba(200, 200, 200, 0.8);
-}
+
 

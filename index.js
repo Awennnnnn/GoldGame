@@ -111,20 +111,22 @@ io.on('connection', function (socket) {
      */
     socket.on("goldgame", function(data) {
         var res = goldgame.startGame();
-
+        var scores = JSON.parse(goldgame.scoresJSON());
         switch (res.status) {
             case -1 :
                 socket.emit("message", { from: null, to: currentID, text: "Aucun autre joueur n'est disponible pour le moment", date: Date.now() });
                 break;
             case 0:
-                io.emit("message", { from: null, to: null, text: "Début du jeu", date: Date.now() });
+                io.emit("message", { from: null, to: null, text: "Début du jeu", date: Date.now(), status: 0 });
                 /*for (let c in clients) {
                     inGame[c] = clients[c];
 
                 }
                 */
+                io.emit("goldgame", {date: Date.now() });
+                io.emit("liste", scores);
                 break;
-                //socket.broadcast.emit("goldgame", {date: Date.now() });
+                //
         }
     });
 
@@ -147,6 +149,11 @@ io.on('connection', function (socket) {
             // envoi de la nouvelle liste pour mise à jour
             socket.broadcast.emit("liste", JSON.parse(goldgame.scoresJSON()));
         }
+    });
+
+    socket.on("leavegame", function() {
+        //var res = goldgame.leaveGame(currentID);
+
     });
 
     // déconnexion de la socket

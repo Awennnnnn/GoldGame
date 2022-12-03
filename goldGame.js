@@ -154,15 +154,15 @@ function startGame() {
     const board = instantiateBoard();
     var size = Object.keys(joueurs).length;
     var sizeInGame = Object.keys(inGame).length;
-    console.log("joueur : "+ size) ;
-    if(size - sizeInGame < 2 || size - sizeInGame > 5) {
+    console.log("joueur en jeu : "+ sizeInGame) ;
+    /*if(size - sizeInGame < 2 || size - sizeInGame > 5) {
         return { status: -1, resultat: 'Nombre de joueurs incorrect'} ;
     }
     else {
         return { status: 0, resultat: game()} ;
-    }
+    }*/
+    return { status: 0, resultat: game()} ;
 }
-
 
 function game() {
     for (let c in joueurs) {
@@ -177,8 +177,13 @@ function game() {
     return joueurs[0];
 }
 
+function quitterPartie(c) {
+    delete inGame[c];
+}
+
 function endGame() {
     if (Object.keys(joueurs).length < 2) {
+
         return { status: -1, vainqueur: joueurs[0]} ;
     }
     return { status: 0, resultat: 'Partie terminée'} ;
@@ -201,6 +206,8 @@ function supprimer(pseudo) {
     delete joueurs[pseudo];
     // suppression des scores
     delete scores[pseudo];
+    //suppression des joueurs en jeu
+    quitterPartie(pseudo);
     // suppression
 }
 
