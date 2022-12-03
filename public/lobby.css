@@ -208,10 +208,13 @@ body > div, body > input[type=radio] {
     display: none;
 }
 
-input[type=radio]:checked + div {
+input[type=radio]:checked + div  {
     display: block;
 }
 
+#table {
+    display: block;
+}
 
 #logScreen {
     background: rgba(200, 200, 200, 0.8);
