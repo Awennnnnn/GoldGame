@@ -16,7 +16,7 @@ class Card {
      */
     compare(card) {
         if(this.name == "pépite" && card.name == "mineur") {
-            if(this.value < card.value) {
+            if(this.value <= card.value) {
                 return [this.value, card.color] ;
             }else {
                 return 0 ;
@@ -42,16 +42,33 @@ class Card {
             return -3 ;
         }
         if(this.name == "dynamite" || card.name == "dynamite") {
-            return 4 ;
+            return -4 ;
         }
     }
 }
 
-class Player {
+class team {
     constructor(pseudo,id) {
         this.pseudo = pseudo;
         this.score = 0;
-        this.id = id;
+        switch (id) {
+            case 0:
+                this.color = "bleu" ;
+                break
+            case 1:
+                this.color = "rouge" ;
+                break
+            case 2:
+                this.color = "vert" ;
+                break
+            case 3:
+                this.color = "orange" ;
+                break
+            case 4 :
+                this.color = "jaune" ;
+                break
+        }
+
     }
     increaseScore(points){
         this.score += points;
@@ -64,13 +81,27 @@ class Board {
         for (let i = 0; i < 8; i++) {
             this.board[i] = new Array(8);
         }
-        //shuffle(cards);
+        shuffle(cards);
         for (let i = 0; i < 8; i++) {
             for (let j = 0; j < 8; j++) {
                 this.board[i][j] = cards[i * 8 + j];
             }
         }
         console.log(this.board[0][0].name);
+    }
+    getCard(x,y){
+        return this.board[x][y];
+    }
+    removeCard(...cards){
+        for(let card of cards){
+            for (let i = 0; i < 8; i++) {
+                for (let j = 0; j < 8; j++) {
+                    if(this.board[i][j] == card){
+                        this.board[i][j] = null;
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -139,6 +170,17 @@ function instantiateBoard() {
     return new Board(cards) ;
 
 }
+function testComparaisons(board) {
+    for(var i = 0; i < 8; i++) {
+        for(var j = 0; j < 8; j++) {
+            for(var k = 0; k < 8; k++) {
+                for(var l = 0; l < 8; l++) {
+                    console.log(board.board[i][j],"\n", board.board[i][j].compare(board.board[k][l]),"\n", board.board[k][l]) ;
+                }
+            }
+        }
+    }
+}
 
 /**
  *  Enregistre un défi ou résoud une bataille entre deux joueurs.
@@ -154,36 +196,95 @@ function startGame() {
     const board = instantiateBoard();
     var size = Object.keys(joueurs).length;
     var sizeInGame = Object.keys(inGame).length;
-    console.log("joueur en jeu : "+ sizeInGame) ;
-    /*if(size - sizeInGame < 2 || size - sizeInGame > 5) {
+    console.log("joueur : "+ size) ;
+    if(size - sizeInGame < 2 || size - sizeInGame > 5) {
         return { status: -1, resultat: 'Nombre de joueurs incorrect'} ;
     }
     else {
-        return { status: 0, resultat: game()} ;
-    }*/
-    return { status: 0, resultat: game()} ;
+        console.log("lancement bon") ;
+        let teams = [];
+        let i = 0;
+        for(let nickname in joueurs) {
+            console.log(nickname);
+            teams.push(new team(nickname,i)) ;
+            i++ ;
+            if(size==2) {
+                teams.push(new team(nickname,i)) ;
+                i++ ;
+            }
+        }
+        if(size==2) {
+            teams.push(new team("neutre",i)) ;
+        }
+
+        const board = instantiateBoard();
+        return { status: 0, board: board,teams : teams} ;
+    }
 }
 
-function game() {
+function game(board,teams) {
     for (let c in joueurs) {
         if (inGame[c] == undefined) {
             inGame[c] = joueurs[c];
         }
     }
-    let tabJoueur = [];
-    for(let i = 0; i < joueurs.size; i++) {
-        tabJoueur.push(new Player(joueurs[i],i)) ;
+    for(var j = 0 ; j < board.size/2/teams.size ; j++) {
+        for(joueur of teams) {
+            turn(board,joueur,teams) ;
+        }
     }
-    return joueurs[0];
+    return joueurs[0] ;
 }
+function turn(board,joueur,tabJoueur, carteX, carteY) {
+    //*********remplacer quand on aura la méthode*********\\
+    let card = board.getCard(carteX[0],carteY[0]) ;
+    let card2 = board.getCard(carteX[1],carteY[1]) ;
 
-function quitterPartie(c) {
-    delete inGame[c];
+    //****************************************************\\
+    let res = card.compare(card2) ;
+    switch (res) {
+        case 0 :
+            console.log("0") ;
+            board.removeCard(card, card2);
+            break;
+        case -1 :
+            console.log("-1") ;
+            board.removeCard(card2);
+            break;
+        case -2 :
+            console.log("-2") ;
+            board.removeCard(card);
+            break;
+        case -4 :
+            console.log("-4") ;
+            board.removeCard(card, card2);
+            break;
+        default :
+            console.log("default") ;
+            switch (res[1]) {
+                case 'bleu' :
+                    tabJoueur[0].increaseScore(res[0]);
+                    break;
+                case 'rouge' :
+                    tabJoueur[1].increaseScore(res[0]);
+                    break;
+                case 'vert' :
+                    tabJoueur[2].increaseScore(res[0]);
+                    break;
+                case 'orange' :
+                    tabJoueur[3].increaseScore(res[0]);
+                    break;
+                case 'jaune' :
+                    tabJoueur[4].increaseScore(res[0]);
+                    break;
+            }
+            break;
+
+    }
+    return board ;
 }
-
 function endGame() {
     if (Object.keys(joueurs).length < 2) {
-
         return { status: -1, vainqueur: joueurs[0]} ;
     }
     return { status: 0, resultat: 'Partie terminée'} ;
@@ -209,6 +310,7 @@ function supprimer(pseudo) {
     //suppression des joueurs en jeu
     quitterPartie(pseudo);
     // suppression
+
 }
 
 /**
@@ -221,4 +323,4 @@ function scoresJSON() {
 
 
 // Définition des fonctions exportées
-module.exports = { ajouter, supprimer, scoresJSON, startGame};
+module.exports = { ajouter, supprimer, scoresJSON, startGame, turn};

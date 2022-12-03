@@ -31,7 +31,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         ":whoa:": "&#128562;",
         ":mask:" : "&#128567;"
     }
-
+    var board = null;
     // réception du message de bienvenue
     sock.on("bienvenue", function(liste) {
         if (currentUser) {
@@ -71,7 +71,11 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             afficherListe(liste);
         }
     });
-
+    sock.on("board", function(board) {
+        console.log(board);
+        console.log("board");
+        board = board;
+    });
     // réception d'un défi
     sock.on("goldgame", function(liste) {
         // petit effet spécial (class "buzz" à ajouter pour faire vibrer l'affichage)
@@ -88,7 +92,21 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         afficherListe(liste);
 
     });
-
+    sock.on("turn", function (turn) {
+        console.log("turn nb+ " + turn.nb + " player " + turn.player);
+        if(turn.player == currentUser) {
+            console.log("yourturn" + turn.nb);
+            //****************** Faire choix d'un joueur ******************\\
+            let carteX = [0,1];
+            let carteY = [0,1];
+            sock.emit("choice", {carteX: carteX, carteY: carteY, player: turn.player.pseudo});
+            console.log("endChoice") ;
+        }
+    })
+    sock.on("endTurn", function (endTurn) {
+        board = endTurn.board;
+        console.log("endturn" ,board);
+    }) ;
     // gestion des déconnexions de la socket --> retour à l'accueil
     sock.on("disconnect", function(reason) {
         console.log("socket déconnectée : " + reason);
@@ -130,7 +148,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
 
     function start () {
         console.log("start");
-        sock.emit("goldgame", currentUser);
+        sock.emit("goldgame");
     }
 
     /**
