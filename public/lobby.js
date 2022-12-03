@@ -71,9 +71,11 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             afficherListe(liste);
         }
     });
-    sock.on("board", function(board) {
-        console.log(board);
+    sock.on("board", function(data) {
+        console.log(data.board);
         console.log("board");
+        console.log(data.teams) ;
+        console.log("teams") ;
         board = board;
     });
     // réception d'un défi
@@ -105,7 +107,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     })
     sock.on("endTurn", function (endTurn) {
         board = endTurn.board;
-        console.log("endturn" ,board);
+        console.log("endturn" ,board, endTurn.teams);
     }) ;
     // gestion des déconnexions de la socket --> retour à l'accueil
     sock.on("disconnect", function(reason) {
@@ -257,6 +259,12 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         }
 
         sock.emit("message", { to: to, text: msg });
+        //****************** Faire choix d'un joueur ******************\\
+        let carteX = [0,1];
+        let carteY = [0,1];
+        sock.emit("choice", {carteX: carteX, carteY: carteY, player: currentUser});
+        console.log(carteX," ",carteY);
+        console.log("endChoice") ;
         // enregistrement de la commande dans l'historique
         historique.ajouter();
         // effacement de la zone de saisie

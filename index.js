@@ -109,9 +109,27 @@ io.on('connection', function (socket) {
     /**
      *  Réception d'une demande de défi
      */
+    let goldGame ;
     socket.on("goldgame", function(data) {
-        startGame();
+        goldGame = goldgame.startGame();
+        io.emit("board", {board : goldGame.board, teams : goldGame.teams});
+        io.emit("goldgame", {date: Date.now() });
+        io.emit("liste", scores);
     });
+
+    socket.on("choice", function(data) {
+        let res = goldgame.turn(data.player, data.carteX, data.carteY);
+        switch (res) {
+            case -10 :
+                socket.emit("message", { from: null, to: data.player, text: "C'est pas à vous de jouer", date: Date.now() });
+                break;
+            default:
+                io.emit("endturn", res);
+        }
+    });
+
+
+
     var scores = JSON.parse(goldgame.scoresJSON());
     function startGame() {
         init = goldgame.startGame();
@@ -143,7 +161,7 @@ io.on('connection', function (socket) {
         }
         console.log("fin du jeu");
     }
-     function asyncTurn(pseudo,turnnb) {
+    function asyncTurn(pseudo,turnnb) {
         return new Promise(function(resolve,reject) {
             console.log("tour de " + pseudo);
             io.emit("turn", {player: pseudo, nb: turnnb});
@@ -191,7 +209,7 @@ io.on('connection', function (socket) {
     });
 
     socket.on("leavegame", function() {
-        //var res = goldgame.leaveGame(currentID);
+        var res = goldgame.endGame(currentID);
 
     });
 
