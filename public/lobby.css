@@ -213,9 +213,15 @@ input[type=radio]:checked + div  {
 }
 
 #table {
-    display: block;
+    display: none;
+    position: absolute;
+    top: 65%;
+    left: 50%;
+    transform: translate(-50%, -50%);}
+img {
+    transform: rotate(90deg);
+    width: 100px;
 }
-
 #logScreen {
     background: rgba(200, 200, 200, 0.8);
     position: absolute;

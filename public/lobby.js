@@ -90,8 +90,9 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             document.getElementById("content2").classList.remove("buzz");
         }, 500);
         document.querySelector("#content2 main").innerHTML = "";
-
+        document.getElementById("table").style.display = "block";
         afficherListe(liste);
+        addListeners();
 
     });
     sock.on("turn", function (turn) {
@@ -427,5 +428,16 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     // Au démarrage : force l'affichage de l'écran de connexion
     document.getElementById("radio1").checked = true;
     document.getElementById("pseudo").focus();
-
+    function addListeners() {
+        for(var j = 0 ; j < 8 ; j++) {
+            for(var i = 0 ; i < 8 ; i++) {
+                    let id = j*10 + i;
+                    console.log("id = ", id );
+                    document.getElementById("" + j*10 + i).addEventListener("click", function() {
+                    console.log("case" + i + j);
+                    //sock.emit("play", {x: i, y: j});
+                });
+            }
+        }
+    }
 });
