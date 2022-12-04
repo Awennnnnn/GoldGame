@@ -211,12 +211,10 @@ function testComparaisons(board) {
 const teams = [];
 
 function startGame() {
-    let card = new Card("mineur","../img/1.png",1,1) ;
-    let card2 = new Card("mineur","../img/1.png",1,2) ;
-    //console.log(card.compare(card2)) ;
     var size = Object.keys(joueurs).length;
     var sizeInGame = Object.keys(inGame).length;
     console.log("joueur : "+ size) ;
+    console.log("joueur en jeu : "+ sizeInGame) ;
     if(size - sizeInGame < 2 || size - sizeInGame > 5) {
         return { status: -1, resultat: 'Nombre de joueurs incorrect'} ;
     }
@@ -235,8 +233,17 @@ function startGame() {
         if(size==2) {
             teams.push(new team("neutre",i)) ;
         }
+        initPlayers();
         instantiateBoard();
         return { status: 0, board: board,teams : teams} ;
+    }
+}
+
+function initPlayers() {
+    for (let nickname in joueurs) {
+        if (!inGame[nickname]) {
+            inGame[nickname] = true;
+        }
     }
 }
 function update() {
@@ -325,47 +332,49 @@ function turn(joueur, carteX, carteY) {
                     break;
             }
             break;
-
     }
     firstChoice = null ;
     return {board : board, teams : teams} ;
 }
-function endGame() {
-    if (Object.keys(joueurs).length < 2) {
-        return { status: -1, vainqueur: joueurs[0]} ;
+function endGame(pseudo) {
+    console.log("endGame");
+    var sizeInGame = Object.keys(inGame).length;
+    delete inGame[pseudo];
+    if (sizeInGame == 1) {
+        return {status: -1, vainqueur: joueurs[0]};
     }
-    return { status: 0, resultat: 'Partie terminée'} ;
+    return {status: 0, resultat: 'Partie terminée'};
 }
 
-/**
- *  Ajoute l'utilisateur à l'ensemble
- */
-function ajouter(pseudo) {
-    joueurs[pseudo] = pseudo;
-    scores[pseudo] = 0;
-    console.log(joueurs);
-}
+    /**
+     *  Ajoute l'utilisateur à l'ensemble
+     */
+    function ajouter(pseudo) {
+        joueurs[pseudo] = pseudo;
+        scores[pseudo] = 0;
+        console.log(joueurs);
+    }
 
-/**
- *  Supprime l'utilisateur passé en paramètre et efface ses scores et ses défis (lancés ou en attente).
- */
-function supprimer(pseudo) {
-    // suppression des lanceurs de défis
-    delete joueurs[pseudo];
-    // suppression des scores
-    delete scores[pseudo];
-    //suppression des joueurs en jeu
-    endGame(pseudo);
-    // suppression
+    /**
+     *  Supprime l'utilisateur passé en paramètre et efface ses scores et ses défis (lancés ou en attente).
+     */
+    function supprimer(pseudo) {
+        // suppression des lanceurs de défis
+        delete joueurs[pseudo];
+        // suppression des scores
+        delete scores[pseudo];
+        //suppression des joueurs en jeu
+        endGame(pseudo);
+        // suppression
 
-}
+    }
 
-/**
- *  Renvoie un chaine JSON
- */
-function scoresJSON() {
-    return JSON.stringify(scores);
-}
+    /**
+     *  Renvoie un chaine JSON
+     */
+    function scoresJSON() {
+        return JSON.stringify(scores);
+    }
 
 
 
