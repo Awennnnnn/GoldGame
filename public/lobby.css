@@ -220,7 +220,7 @@ input[type=radio]:checked + div  {
     transform: translate(-50%, -50%);}
 img {
     transform: rotate(90deg);
-    width: 100px;
+    width: 80px;
 }
 #logScreen {
     background: rgba(200, 200, 200, 0.8);

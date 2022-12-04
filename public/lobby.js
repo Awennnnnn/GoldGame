@@ -51,6 +51,8 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             afficherListe(liste);
         }
     });
+    //réception du socket de fin de jeu lorsqu'il n'y a plus de joueur
+
     // réception d'une erreur de connexion
     sock.on("erreur-connexion", function(msg) {
         alert(msg);
@@ -90,7 +92,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             document.getElementById("content2").classList.remove("buzz");
         }, 500);
         document.querySelector("#content2 main").innerHTML = "";
-        document.getElementById("table").style.display = "block";
+
         afficherListe(liste);
         addListeners();
 
@@ -103,7 +105,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             let carteX = [0,1];
             let carteY = [0,1];
             sock.emit("choice", {carteX: carteX, carteY: carteY, player: turn.player.pseudo});
-            console.log("endChoice") ;
+
         }
     })
     sock.on("endTurn", function (endTurn) {
@@ -117,6 +119,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         currentUser = null;
         document.getElementById("radio1").checked = true;
         document.getElementById("pseudo").focus();
+
         setMessages();
     });
 
@@ -126,11 +129,13 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             msgText.id = " ";
             let msgText2 = document.getElementsByClassName("inputmsg")[0];
             msgText2.id = "monMessage";
+            document.getElementById("table").style.display = "none";
         } else {
             let msgText = document.getElementsByClassName("inputmsg")[0];
             msgText.removeAttribute("id");
             let msgText2 = document.getElementsByClassName("inputmsg")[1];
             msgText2.setAttribute("id", "monMessage");
+            document.getElementById("table").style.display = "block";
         }
         document.getElementById("monMessage").focus();
     }
@@ -264,8 +269,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         let carteX = [0,1];
         let carteY = [0,1];
         sock.emit("choice", {carteX: carteX, carteY: carteY, player: currentUser});
-        console.log(carteX," ",carteY);
-        console.log("endChoice") ;
+
         // enregistrement de la commande dans l'historique
         historique.ajouter();
         // effacement de la zone de saisie
@@ -291,12 +295,11 @@ document.addEventListener("DOMContentLoaded", function(_e) {
      */
     function leaveGame() {
         if (confirm("Quitter la partie ?")) {
-            //sock.emit("leavegame");
+            sock.emit("leavegame");
             inGame = false;
             console.log ("leavegame");
             document.getElementById("radio2").checked = true;
             setMessages();
-
         }
     }
 
@@ -415,7 +418,6 @@ document.addEventListener("DOMContentLoaded", function(_e) {
                 historique.suivant();
                 break;
             case 13 :   // touche entrée
-                console.log("envoi");
                 envoyer();
             default:
                 completion.reset();
@@ -428,16 +430,16 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     // Au démarrage : force l'affichage de l'écran de connexion
     document.getElementById("radio1").checked = true;
     document.getElementById("pseudo").focus();
-    function addListeners() {
+    /*function addListeners() {
         for(var j = 0 ; j < 8 ; j++) {
             for(var i = 0 ; i < 8 ; i++) {
                     let id = j*10 + i;
-                    console.log("id = ", id );
+                    //console.log("id = ", id );
                     document.getElementById("" + j*10 + i).addEventListener("click", function() {
-                    console.log("case" + i + j);
+                    //console.log("case" + i + j);
                     //sock.emit("play", {x: i, y: j});
                 });
             }
         }
-    }
+    }*/
 });

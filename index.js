@@ -23,7 +23,7 @@ app.get('/', function(req, res) {
  ***************************************************************/
 
 var clients = {};       // { id -> socket, ... }
-var inGame = {};        // { id -> socket, ... }
+var players = {};        // { id -> inGameValue, ... }
 
 /***************************************************************
  *              Gestion des défis Chi-Fou-Mi
@@ -37,11 +37,12 @@ const goldgame = require("./goldGame.js");
  */
 function supprimer(id) {
     delete clients[id];
+    delete players[id];
     goldgame.supprimer(id);
 }
 
 function ajouter(id) {
-    clients[id] = id;
+    players[id] = false;
     goldgame.ajouter(id);
 }
 
@@ -66,6 +67,7 @@ io.on('connection', function (socket) {
 
         currentID = id;
         // initialisation
+        clients[id] = socket;
         ajouter(currentID);
         // log
         console.log("Nouvel utilisateur : " + currentID);
@@ -89,7 +91,7 @@ io.on('connection', function (socket) {
         // si message privé, envoi seulement au destinataire
         if (msg.to != null) {
             if (clients[msg.to] !== undefined) {
-                console.log(" --> message privé");
+                console.log("message a " + msg.to);
                 clients[msg.to].emit("message", { from: currentID, to: msg.to, text: msg.text, date: Date.now() });
                 if (currentID != msg.to) {
                     socket.emit("message", { from: currentID, to: msg.to, text: msg.text, date: Date.now() });
@@ -111,11 +113,28 @@ io.on('connection', function (socket) {
      */
     let goldGame ;
     socket.on("goldgame", function(data) {
-        goldGame = goldgame.startGame();
-        io.emit("board", {board : goldGame.board, teams : goldGame.teams});
-        io.emit("goldgame", {date: Date.now() });
-        io.emit("liste", scores);
+        var res = goldgame.startGame();
+        var scores = JSON.parse(goldgame.scoresJSON());
+        switch (res.status) {
+            case -1 :
+                socket.emit("message", { from: null, to: currentID, text: "Aucun autre joueur n'est disponible pour le moment", date: Date.now() });
+                break;
+            case 0:
+                Object.keys(players).forEach(key => {
+                    console.log(key, players[key]);
+                    if (players[key] == false) {
+                        players[key] = true;
+                        clients[key].emit("goldgame", {date: Date.now() });
+                        clients[key].emit("message", { from: null, to: null, text: "Début du jeu", date: Date.now(), status: 0 });
+                        clients[key].emit("liste", scores);
+                    }
+                });
+
+                break;
+            //
+        }
     });
+
 
     socket.on("choice", function(data) {
         let res = goldgame.turn(data.player, data.carteX, data.carteY);
@@ -129,9 +148,7 @@ io.on('connection', function (socket) {
     });
 
 
-
-    var scores = JSON.parse(goldgame.scoresJSON());
-    function startGame() {
+    /*function startGame() {
         init = goldgame.startGame();
         console.log(init) ;
         console.log(clients);
@@ -147,7 +164,7 @@ io.on('connection', function (socket) {
                 io.emit("liste", scores);
                 game() ;
         }
-    }
+    }*/
     async function game() {
         for (let i = 0; i < 3; i++) {
             console.log("teampseudo : " + init.teams[i].pseudo);
@@ -209,7 +226,9 @@ io.on('connection', function (socket) {
     });
 
     socket.on("leavegame", function() {
+        players[currentID] = false;
         var res = goldgame.endGame(currentID);
+
 
     });
 
