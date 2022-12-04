@@ -5,6 +5,9 @@ class Card {
         this.color = color;
         this.value = value;
     }
+    getImg() {
+        return this.img ;
+    }
     /**
      * @param card
      * @returns {tab[value de la pépité et couleur de mineur]
@@ -108,6 +111,14 @@ class Board {
     }
     getCardsLeft(){
         return this.cardsLeft;
+    }
+    getCardImg(x,y){
+        if(this.board[x][y] != null){
+            return this.board[x][y].getImg();
+        }else {
+            return "img/empty.png";
+        }
+
     }
 }
 
@@ -228,7 +239,9 @@ function startGame() {
         return { status: 0, board: board,teams : teams} ;
     }
 }
-
+function update() {
+    return { board: board, teams : teams} ;
+}
 function game(board,teams) {
     for (let c in joueurs) {
         if (inGame[c] == undefined) {
@@ -243,10 +256,14 @@ function game(board,teams) {
     return joueurs[0] ;
 }
 function isTurnof(joueur) {
+    if(teams[turnof].pseudo==="neutre") {
+        return true ;
+    }
     console.log(teams[turnof].pseudo) ;
     console.log("joueur : "+joueur) ;
     return teams[turnof].pseudo == joueur ;
 }
+let firstChoice = null ;
 function turn(joueur, carteX, carteY) {
     if(turnof == 5) {
         turnof = 0 ;
@@ -255,10 +272,16 @@ function turn(joueur, carteX, carteY) {
     if(!isTurnof(joueur,teams)) {
         return -10 ;
     }
+    if(firstChoice == null) {
+        console.log(carteX," ",carteY) ;
+        firstChoice = board.getCard(carteX,carteY) ;
+        console.log("premier choix") ;
+        return 0 ;
+    }
     turnof++ ;
     //*********remplacer quand on aura la méthode*********\\
-    let card = board.getCard(carteX[0],carteY[0]) ;
-    let card2 = board.getCard(carteX[1],carteY[1]) ;
+    let card = board.getCard(carteX,carteY) ;
+    let card2 = firstChoice ;
     if(card == null || card2 == null) {
         return {board : board, teams : teams} ;
     }
@@ -304,6 +327,7 @@ function turn(joueur, carteX, carteY) {
             break;
 
     }
+    firstChoice = null ;
     return {board : board, teams : teams} ;
 }
 function endGame() {
@@ -346,4 +370,4 @@ function scoresJSON() {
 
 
 // Définition des fonctions exportées
-module.exports = { ajouter, supprimer, scoresJSON, startGame, turn, endGame};
+module.exports = { ajouter, supprimer, scoresJSON, startGame, turn, endGame, update};

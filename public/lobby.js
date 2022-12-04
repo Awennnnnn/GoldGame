@@ -119,7 +119,14 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         document.getElementById("pseudo").focus();
         setMessages();
     });
-
+    sock.on("showCard", function (data) {
+        if(data.secondChoice) {
+            showNextTurnButton() ;
+        }
+        console.log("showCard");
+        let cardHTML = document.getElementById(data.x + data.y);
+        cardHTML.innerHTML = "<img src=\"./" + data.img + "\">" ;
+    }) ;
     function setMessages () {
         if (!inGame) {
             let msgText = document.getElementsByClassName("inputmsg")[1];
@@ -431,13 +438,29 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     function addListeners() {
         for(var j = 0 ; j < 8 ; j++) {
             for(var i = 0 ; i < 8 ; i++) {
-                    let id = j*10 + i;
-                    console.log("id = ", id );
-                    document.getElementById("" + j*10 + i).addEventListener("click", function() {
-                    console.log("case" + i + j);
-                    //sock.emit("play", {x: i, y: j});
+                let id = j*10 + i;
+                console.log("id = ", id );
+                document.getElementById("" + id).addEventListener("click", function() {
+                    clicked(id);
                 });
             }
         }
+        let btn = document.querySelector("body > div:nth-child(7) > input")[0];
+        btn.addEventListener("click", function() {
+            let card = document.getElementById("" + x*10 + y);
+            card.innerHTML = "<img src='img/carteGold.png'" ;
+        });
     }
+    function clicked(id) {
+        let x = Math.floor(id/10);
+        let y = id%10;
+        console.log("clicked : ", x, y);
+        sock.emit("choice", {player : currentUser ,carteX: x, carteY: y});
+    }
+    function showNextTurnButton(x,y) {
+        let btn = document.querySelector("body > div:nth-child(7) > input")[0];
+        btn.style.display = "block";
+    }
+
 });
+
