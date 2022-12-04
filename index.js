@@ -154,7 +154,9 @@ io.on('connection', function (socket) {
                 io.emit("endturn", res);
         }
     });
-
+    socket.on("nextTurn", function(data) {
+        io.emit("nextTurn");
+    });
 
 
     async function game() {
