@@ -25,7 +25,6 @@ app.get('/', function(req, res) {
 var clients = {};       // { id -> socket, ... }
 var players = {};        // { id -> inGameValue, ... }
 var games = {};         // { id -> game, ... }
-const numGame = 0;
 
 /***************************************************************
  *              Gestion des défis Chi-Fou-Mi

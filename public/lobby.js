@@ -86,7 +86,6 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         inGame = true;
         document.getElementById("radio3").checked = true;
         document.getElementById("content2").classList.add("buzz");
-        document.getElementById("loginInGame").innerHTML = currentUser;
         setMessages();
         setTimeout(function() {
             document.getElementById("content2").classList.remove("buzz");
@@ -272,12 +271,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         }
 
         sock.emit("message", { to: to, text: msg });
-        //****************** Faire choix d'un joueur ******************\\
-        let carteX = [0,1];
-        let carteY = [0,1];
-        sock.emit("choice", {carteX: carteX, carteY: carteY, player: currentUser});
-        console.log(carteX," ",carteY);
-        console.log("endChoice") ;
+
         // enregistrement de la commande dans l'historique
         historique.ajouter();
         // effacement de la zone de saisie
@@ -450,7 +444,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
                 });
             }
         }
-        let btn = document.querySelector("body > div:nth-child(7) > input")[0];
+        let btn = document.getElementById("nextTurn");
         btn.addEventListener("click", function() {
             let card = document.getElementById("" + x*10 + y);
             card.innerHTML = "<img src='img/carteGold.png'" ;
@@ -463,7 +457,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         sock.emit("choice", {player : currentUser ,carteX: x, carteY: y});
     }
     function showNextTurnButton(x,y) {
-        let btn = document.querySelector("body > div:nth-child(7) > input")[0];
+        let btn = document.getElementById("nextTurn");
         btn.style.display = "block";
     }
 
