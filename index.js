@@ -131,18 +131,27 @@ io.on('connection', function (socket) {
                         clients[key].emit("liste", scores);
                     }
                 });
-            break;
+
+                break;
+            //
         }
     });
 
 
     socket.on("choice", function(data) {
+        goldGame = goldgame.update();
         let res = goldgame.turn(data.player, data.carteX, data.carteY);
         switch (res) {
+            case 0:
+                console.log("First choice");
+                io.emit("showCard", {x: data.carteX, y: data.carteY, img: goldGame.board.getCardImg(data.carteX, data.carteY), secondChoice: false});
+                return 0;
             case -10 :
                 socket.emit("message", { from: null, to: data.player, text: "C'est pas à vous de jouer", date: Date.now() });
                 break;
             default:
+                console.log("Second choice");
+                io.emit("showCard", {x: data.carteX, y: data.carteY, img: goldGame.board.getCardImg(data.carteX, data.carteY), secondChoice: true});
                 io.emit("endturn", res);
         }
     });
