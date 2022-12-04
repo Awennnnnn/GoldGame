@@ -126,9 +126,16 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         if(data.secondChoice) {
             showNextTurnButton() ;
         }
-        console.log("showCard");
-        let cardHTML = document.getElementById(data.x + data.y);
-        cardHTML.innerHTML = "<img src=\"./" + data.img + "\">" ;
+        console.log("showCard x " + data.x + " y " + data.y);
+        let id = data.x*10 + data.y;
+        console.log("id" + id);
+
+        let cardHTML = document.getElementById(id);
+        if(data.img=="img/empty.png") {
+            cardHTML.innerHTML= "";
+        }else {
+            cardHTML.innerHTML = "<img src=\"./" + data.img + "\">" ;
+        }
     }) ;
     function setMessages () {
         if (!inGame) {
@@ -273,11 +280,6 @@ document.addEventListener("DOMContentLoaded", function(_e) {
 
         sock.emit("message", { to: to, text: msg });
         //****************** Faire choix d'un joueur ******************\\
-        let carteX = [0,1];
-        let carteY = [0,1];
-        sock.emit("choice", {carteX: carteX, carteY: carteY, player: currentUser});
-        console.log(carteX," ",carteY);
-        console.log("endChoice") ;
         // enregistrement de la commande dans l'historique
         historique.ajouter();
         // effacement de la zone de saisie
@@ -450,22 +452,43 @@ document.addEventListener("DOMContentLoaded", function(_e) {
                 });
             }
         }
-        let btn = document.querySelector("body > div:nth-child(7) > input")[0];
-        btn.addEventListener("click", function() {
-            let card = document.getElementById("" + x*10 + y);
-            card.innerHTML = "<img src='img/carteGold.png'" ;
-        });
     }
+    var endTurn = false ;
     function clicked(id) {
-        let x = Math.floor(id/10);
-        let y = id%10;
-        console.log("clicked : ", x, y);
-        sock.emit("choice", {player : currentUser ,carteX: x, carteY: y});
+        if(!endTurn) {
+            let x = Math.floor(id/10);
+            let y = id%10;
+            console.log("clicked : ", x, y);
+            sock.emit("choice", {player : currentUser ,carteX: x, carteY: y});
+        }
     }
-    function showNextTurnButton(x,y) {
-        let btn = document.querySelector("body > div:nth-child(7) > input")[0];
+    function showNextTurnButton() {
+        let btn = document.getElementById("nextTurn");
         btn.style.display = "block";
+        btn.addEventListener("click", function() {
+            for(var j = 0 ; j < 8 ; j++) {
+                for(var i = 0 ; i < 8 ; i++) {
+                    let id = j*10 + i;
+                    if(!document.getElementById("" + id).innerHTML == "") {
+                        document.getElementById("" + id).innerHTML = "<img src=\"./img/carteGold.png\" alt=\"carteGold\">";
+                    }
+                    sock.emit("nextTurn");
+                }
+            }
+        });
+        endTurn = true;
     }
+    sock.on("nextTurn", function() {
+        for(var j = 0 ; j < 8 ; j++) {
+            for(var i = 0 ; i < 8 ; i++) {
+                let id = j*10 + i;
+                if(!document.getElementById("" + id).innerHTML == "") {
+                    document.getElementById("" + id).innerHTML = "<img src=\"./img/carteGold.png\" alt=\"carteGold\">";
+                }
+            }
+        }
+        endTurn = true;
+    });
 
 });
 

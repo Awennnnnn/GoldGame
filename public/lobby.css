@@ -222,8 +222,8 @@ img {
     transform: rotate(90deg);
     width: 80px;
 }
-.nextTurn{
-    display : block ;
+#nextTurn{
+    display : none ;
     position: absolute;
 
 }
