@@ -453,8 +453,8 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             }
         }
     }
-    var endTurn = false ;
     function clicked(id) {
+        console.log("endturn", endTurn);
         if(!endTurn) {
             let x = Math.floor(id/10);
             let y = id%10;
@@ -462,6 +462,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             sock.emit("choice", {player : currentUser ,carteX: x, carteY: y});
         }
     }
+    var endTurn = false ;
     function showNextTurnButton() {
         let btn = document.getElementById("nextTurn");
         btn.style.display = "block";
@@ -472,10 +473,10 @@ document.addEventListener("DOMContentLoaded", function(_e) {
                     if(!document.getElementById("" + id).innerHTML == "") {
                         document.getElementById("" + id).innerHTML = "<img src=\"./img/carteGold.png\" alt=\"carteGold\">";
                     }
-                    sock.emit("nextTurn");
                 }
             }
         });
+        sock.emit("nextTurn");
         endTurn = true;
     }
     sock.on("nextTurn", function() {
@@ -487,6 +488,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
                 }
             }
         }
+        console.log("nextTurn");
         endTurn = true;
     });
 
