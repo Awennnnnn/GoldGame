@@ -24,6 +24,8 @@ app.get('/', function(req, res) {
 
 var clients = {};       // { id -> socket, ... }
 var players = {};        // { id -> inGameValue, ... }
+var games = {};         // { id -> game, ... }
+const numGame = 0;
 
 /***************************************************************
  *              Gestion des défis Chi-Fou-Mi
@@ -129,9 +131,7 @@ io.on('connection', function (socket) {
                         clients[key].emit("liste", scores);
                     }
                 });
-
-                break;
-            //
+            break;
         }
     });
 
@@ -148,23 +148,7 @@ io.on('connection', function (socket) {
     });
 
 
-    /*function startGame() {
-        init = goldgame.startGame();
-        console.log(init) ;
-        console.log(clients);
-        io.emit("board", init);
-        switch (init.status) {
-            case -1 :
-                socket.emit("message", { from: null, to: currentID, text: "Aucun autre joueur n'est disponible pour le moment", date: Date.now() });
-                break;
-            case 0:
-                io.emit("message", { from: null, to: null, text: "Début du jeu", date: Date.now() });
-                console.log('y a assez de joueur');
-                io.emit("goldgame", {date: Date.now() });
-                io.emit("liste", scores);
-                game() ;
-        }
-    }*/
+
     async function game() {
         for (let i = 0; i < 3; i++) {
             console.log("teampseudo : " + init.teams[i].pseudo);
@@ -228,7 +212,7 @@ io.on('connection', function (socket) {
     socket.on("leavegame", function() {
         players[currentID] = false;
         var res = goldgame.endGame(currentID);
-
+        socket.broadcast.emit("message", { from: null, to: null, text: currentID + " a quitté la partie", date: Date.now() } );
 
     });
 
