@@ -91,7 +91,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             document.getElementById("content2").classList.remove("buzz");
         }, 500);
         document.querySelector("#content2 main").innerHTML = "";
-        idGame = liste.id;
+        idGame = liste.idGame;
         afficherListe(liste);
         addListeners();
 
@@ -304,12 +304,12 @@ document.addEventListener("DOMContentLoaded", function(_e) {
      */
     function leaveGame() {
         if (confirm("Quitter la partie ?")) {
-            sock.emit("leavegame");
+            sock.emit("leavegame", idGame);
             inGame = false;
+            console.log("id de la partie : " + idGame);
             console.log ("leavegame");
             document.getElementById("radio2").checked = true;
             setMessages();
-
         }
     }
 
@@ -457,7 +457,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         let x = Math.floor(id/10);
         let y = id%10;
         console.log("clicked : ", x, y);
-        sock.emit("choice", {player : currentUser ,carteX: x, carteY: y});
+        sock.emit("choice", {player : currentUser ,carteX: x, carteY: y, gameID: idGame});
     }
     function resetCards() {
         for(var j = 0 ; j < 8 ; j++) {

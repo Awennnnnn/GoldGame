@@ -23,14 +23,14 @@ app.get('/', function(req, res) {
  ***************************************************************/
 
 var clients = {};       // { id -> socket, ... }
-var players = {};        // { id -> inGameValue, ... }
+
 
 
 /***************************************************************
  *              Gestion des parties en cours
  ***************************************************************/
 const goldgame = require("./goldGame.js");
-
+var numGame = "1";       // numéro de la partie en cours
 
 /**
  *  Supprime les infos associées à l'utilisateur passé en paramètre.
@@ -38,12 +38,11 @@ const goldgame = require("./goldGame.js");
  */
 function supprimer(id) {
     delete clients[id];
-    delete players[id];
     goldgame.supprimer(id);
 }
 
 function ajouter(id) {
-    players[id] = false;
+
     goldgame.ajouter(id);
 }
 
@@ -76,6 +75,7 @@ io.on('connection', function (socket) {
         var scores = JSON.parse(goldgame.scoresJSON());
         // envoi d'un message de bienvenue à ce client
         socket.emit("bienvenue", scores);
+        socket.join(numGame);
         // envoi aux autres clients
         socket.broadcast.emit("message", { from: null, to: null, text: currentID + " a rejoint le lobby", date: Date.now() });
         // envoi de la nouvelle liste à tous les clients connectés
@@ -113,21 +113,19 @@ io.on('connection', function (socket) {
      *  Réception d'une demande de défi
      */
     let goldGame ;
-    socket.on("goldgame", function(data) {
+    socket.on("goldgame", function() {
         var res = goldgame.startGame();
-        io.emit("board", res.board);
+        //io.emit("board", res.board);
         var scores = JSON.parse(goldgame.scoresJSON());
         switch (res.status) {
             case -1 :
                 socket.emit("message", { from: null, to: currentID, text: "Aucun autre joueur n'est disponible pour le moment", date: Date.now() });
                 break;
             case 0:
-                console.log ("game " + res.numGame);
-                socket.join(res.numGame);
-                io.to(res.numGame).emit("goldgame", {date: Date.now() , idGame: res.numGame});
-                io.to(res.numGame).emit("message", { from: null, to: null, text: "Début de la partie " + res.numGame, date: Date.now() });
-                io.to(res.numGame).emit("liste", scores);
-
+                io.to(numGame).emit("goldgame", {date: Date.now() , idGame: numGame});
+                io.to(numGame).emit("message", { from: null, to: null, text: "Début de la partie " + numGame, date: Date.now() });
+                io.to(numGame).emit("liste", scores);
+                numGame++;
                 break;
             //
         }
@@ -182,11 +180,11 @@ io.on('connection', function (socket) {
         }
     });
 
-    socket.on("leavegame", function() {
-        players[currentID] = false;
+    socket.on("leavegame", (idGame) => {
         var res = goldgame.endGame(currentID);
         socket.broadcast.emit("message", { from: null, to: null, text: currentID + " a quitté la partie", date: Date.now() } );
-
+        socket.leave(idGame);
+        socket.join(numGame);
     });
 
     // déconnexion de la socket
