@@ -116,6 +116,7 @@ class Board {
         if(this.board[x][y] != null){
             return this.board[x][y].getImg();
         }else {
+            console.log("null");
             return "img/empty.png";
         }
 
@@ -277,22 +278,21 @@ function turn(joueur, carteX, carteY) {
     }
     console.log("DebutTurnGG") ;
     if(!isTurnof(joueur,teams)) {
-        return -10 ;
+        return { status:-1} ;
     }
     if(firstChoice == null) {
         console.log(carteX," ",carteY) ;
         firstChoice = board.getCard(carteX,carteY) ;
         console.log("premier choix") ;
-        return 0 ;
+        return {board : board, teams : teams,status : 0} ;
     }
+    console.log("deuxieme choix") ;
     turnof++ ;
-    //*********remplacer quand on aura la méthode*********\\
     let card = board.getCard(carteX,carteY) ;
     let card2 = firstChoice ;
-    if(card == null || card2 == null) {
+    /*if(card == null || card2 == null) {
         return {board : board, teams : teams} ;
-    }
-    //****************************************************\\
+    }*/
     let res = card.compare(card2) ;
     console.log("res : "+res) ;
     switch (res) {
@@ -331,10 +331,12 @@ function turn(joueur, carteX, carteY) {
                     teams[4].increaseScore(res[0]);
                     break;
             }
+            board.removeCard(card, card2);
+            res = 0 ;
             break;
     }
     firstChoice = null ;
-    return {board : board, teams : teams} ;
+    return {board : board, teams : teams, result : res, status : 1} ;
 }
 function endGame(pseudo) {
     console.log("endGame");

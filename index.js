@@ -116,6 +116,7 @@ io.on('connection', function (socket) {
     let goldGame ;
     socket.on("goldgame", function(data) {
         var res = goldgame.startGame();
+        io.emit("board", res.board);
         var scores = JSON.parse(goldgame.scoresJSON());
         switch (res.status) {
             case -1 :
@@ -139,20 +140,20 @@ io.on('connection', function (socket) {
 
 
     socket.on("choice", function(data) {
-        goldGame = goldgame.update();
+        //goldGame = goldgame.update();
         let res = goldgame.turn(data.player, data.carteX, data.carteY);
-        switch (res) {
-            case 0:
-                console.log("First choice");
-                io.emit("showCard", {x: data.carteX, y: data.carteY, img: goldGame.board.getCardImg(data.carteX, data.carteY), secondChoice: false});
-                return 0;
-            case -10 :
+        switch (res.status) {
+            case -1 :
                 socket.emit("message", { from: null, to: data.player, text: "C'est pas à vous de jouer", date: Date.now() });
                 break;
-            default:
+            case 0:
+                console.log("First choice");
+                io.emit("showCard", {x: data.carteX, y: data.carteY, img: res.board.getCardImg(data.carteX, data.carteY), secondChoice: false, player : data.player});
+                break ;
+            case 1:
                 console.log("Second choice");
-                io.emit("showCard", {x: data.carteX, y: data.carteY, img: goldGame.board.getCardImg(data.carteX, data.carteY), secondChoice: true});
-                io.emit("endturn", res);
+                console.log(res.board.getCardImg(data.carteX, data.carteY));
+                io.emit("showCard", {x: data.carteX, y: data.carteY, img: res.board.getCardImg(data.carteX, data.carteY), secondChoice: true, player : data.player, res : res});
         }
     });
     socket.on("nextTurn", function(data) {
