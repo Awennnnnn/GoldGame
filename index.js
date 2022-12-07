@@ -71,6 +71,7 @@ io.on('connection', function (socket) {
         clients[id] = socket;
         ajouter(currentID);
         // log
+        console.log("Nouvel utilisateur : " + currentID);
         // scores
         var scores = JSON.parse(goldgame.scoresJSON());
         // envoi d'un message de bienvenue à ce client
@@ -114,7 +115,7 @@ io.on('connection', function (socket) {
     let goldGame ;
     socket.on("goldgame", function(data) {
         var res = goldgame.startGame();
-        console.log("numero game " + res.numGame);
+        io.emit("board", res.board);
         var scores = JSON.parse(goldgame.scoresJSON());
         switch (res.status) {
             case -1 :
@@ -132,29 +133,24 @@ io.on('connection', function (socket) {
         }
     });
 
-    function isInGame(id){
-        for (let g in games){
-            if (games[g][id]){
-                return g;
-            }
-        }
-        return false;
-    }
 
     socket.on("choice", function(data) {
         goldGame = goldgame.update();
         let res = goldgame.turn(data.player, data.carteX, data.carteY);
-
         switch (res.status) {
+            case -1 :
+                socket.emit("message", { from: null, to: data.player, text: "C'est pas à vous de jouer", date: Date.now() });
+                break;
             case 0:
+                console.log("First choice");
                 io.to(data.gameID).emit("showCard", {x: data.carteX, y: data.carteY, img: goldGame.board.getCardImg(data.carteX, data.carteY), secondChoice: false});
                 return 0;
             case -10 :
-                socket.emit("message", { from: null, to: data.player, text: res.resultat, date: Date.now() });
+                socket.emit("message", { from: null, to: data.player, text: "C'est pas à vous de jouer", date: Date.now() });
                 break;
             default:
-                io.emit("showCard", {x: data.carteX, y: data.carteY, img: goldGame.board.getCardImg(data.carteX, data.carteY), secondChoice: true});
-                io.emit("endturn", res);
+                console.log("Second choice");
+                io.to(data.gameID).emit("showCard", {x: data.carteX, y: data.carteY, img: goldGame.board.getCardImg(data.carteX, data.carteY), secondChoice: true});
         }
     });
     socket.on("nextTurn", function(data) {

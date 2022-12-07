@@ -192,6 +192,7 @@ function instantiateBoard() {
             cards.push(new Card("mineur", "img/mineur5o.png", "orange", 5)) ;
         }
     }
+    console.log(cards.length) ;
     board = new Board(cards) ;
 
 }
@@ -203,7 +204,6 @@ function startGame() {
     var sizeInGame = Object.keys(inGame).length;
     console.log("joueur : "+ size) ;
     console.log("joueur en jeu : "+ sizeInGame) ;
-
     if(size - sizeInGame < 2 || size - sizeInGame > 5) {
         return { status: -1, resultat: 'Nombre de joueurs incorrect'} ;
     }
@@ -222,7 +222,6 @@ function startGame() {
             teams.push(new team("neutre",i)) ;
         }
         initPlayers();
-        console.log("joueur en jeu2 : "+ sizeInGame) ;
         instantiateBoard();
         return { status: 0, numGame: ++games, board: board,teams : teams} ;
     }
@@ -339,7 +338,6 @@ function game(board,teams) {
     function ajouter(pseudo) {
         joueurs[pseudo] = pseudo;
         scores[pseudo] = 0;
-
         console.log(joueurs);
     }
 
