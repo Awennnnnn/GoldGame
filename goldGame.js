@@ -145,7 +145,7 @@ var scores = {};        // { id -> number, ... }
 var joueurs = {};
 //tableau des joueurs en jeu
 var inGame = {};
-
+var games = 0; // nombre de parties jouées
 var turnof = 0 ;
 /**
  *  Enregistre un défi ou résoud une bataille entre deux joueurs.
@@ -192,20 +192,8 @@ function instantiateBoard() {
             cards.push(new Card("mineur", "img/mineur5o.png", "orange", 5)) ;
         }
     }
-    console.log(cards.length) ;
     board = new Board(cards) ;
 
-}
-function testComparaisons(board) {
-    for(var i = 0; i < 8; i++) {
-        for(var j = 0; j < 8; j++) {
-            for(var k = 0; k < 8; k++) {
-                for(var l = 0; l < 8; l++) {
-                    console.log(board.board[i][j],"\n", board.board[i][j].compare(board.board[k][l]),"\n", board.board[k][l]) ;
-                }
-            }
-        }
-    }
 }
 
 const teams = [];
@@ -215,11 +203,11 @@ function startGame() {
     var sizeInGame = Object.keys(inGame).length;
     console.log("joueur : "+ size) ;
     console.log("joueur en jeu : "+ sizeInGame) ;
+
     if(size - sizeInGame < 2 || size - sizeInGame > 5) {
         return { status: -1, resultat: 'Nombre de joueurs incorrect'} ;
     }
     else {
-        console.log("lancement bon") ;
         let i = 0;
         for(let nickname in joueurs) {
             console.log(nickname);
@@ -234,8 +222,9 @@ function startGame() {
             teams.push(new team("neutre",i)) ;
         }
         initPlayers();
+        console.log("joueur en jeu2 : "+ sizeInGame) ;
         instantiateBoard();
-        return { status: 0, board: board,teams : teams} ;
+        return { status: 0, numGame: ++games, board: board,teams : teams} ;
     }
 }
 
@@ -262,89 +251,87 @@ function game(board,teams) {
     }
     return joueurs[0] ;
 }
-function isTurnof(joueur) {
-    if(teams[turnof].pseudo==="neutre") {
-        return true ;
+    function isTurnof(joueur) {
+        if(teams[turnof].pseudo==="neutre") {
+            return true ;
+        }
+        return teams[turnof].pseudo == joueur ;
     }
-    console.log(teams[turnof].pseudo) ;
-    console.log("joueur : "+joueur) ;
-    return teams[turnof].pseudo == joueur ;
-}
-let firstChoice = null ;
-function turn(joueur, carteX, carteY) {
-    if(turnof == 5) {
-        turnof = 0 ;
+
+    let firstChoice = null ;
+    function turn(joueur, carteX, carteY) {
+        if(turnof == 5) {
+            turnof = 0 ;
+        }
+        if(!isTurnof(joueur,teams)) {
+            return {status: -10, resultat: 'Ce n\'est pas votre tour'} ;
+        }
+        if(firstChoice == null) {
+            console.log(carteX," ",carteY) ;
+            firstChoice = board.getCard(carteX,carteY) ;
+            console.log("premier choix") ;
+            return 0 ;
+        }
+        turnof++ ;
+        //*********remplacer quand on aura la méthode*********\\
+        let card = board.getCard(carteX,carteY) ;
+        let card2 = firstChoice ;
+        if(card == null || card2 == null) {
+            return {board : board, teams : teams} ;
+        }
+        //****************************************************\\
+        let res = card.compare(card2) ;
+        console.log("res : "+res) ;
+        switch (res) {
+            case 0 :
+                console.log("0") ;
+                board.removeCard(card, card2);
+                break;
+            case -1 :
+                console.log("-1") ;
+                board.removeCard(card2);
+                break;
+            case -2 :
+                console.log("-2") ;
+                board.removeCard(card);
+                break;
+            case -4 :
+                console.log("-4") ;
+                board.removeCard(card, card2);
+                break;
+            default :
+                console.log("default") ;
+                switch (res[1]) {
+                    case 'bleu' :
+                        teams[0].increaseScore(res[0]);
+                        break;
+                    case 'rouge' :
+                        teams[1].increaseScore(res[0]);
+                        break;
+                    case 'vert' :
+                        teams[2].increaseScore(res[0]);
+                        break;
+                    case 'orange' :
+                        teams[3].increaseScore(res[0]);
+                        break;
+                    case 'jaune' :
+                        teams[4].increaseScore(res[0]);
+                        break;
+                }
+                break;
+        }
+        firstChoice = null ;
+        return {board : board, teams : teams, numGame: games} ;
     }
-    console.log("DebutTurnGG") ;
-    if(!isTurnof(joueur,teams)) {
-        return -10 ;
+    function endGame(pseudo) {
+        console.log("endGame");
+        var sizeInGame = Object.keys(inGame).length;
+        delete inGame[pseudo];
+        if (sizeInGame == 1) {
+            return {status: -1, vainqueur: joueurs[0]};
+        }
+        return {status: 0, resultat: 'Partie terminée'};
     }
-    if(firstChoice == null) {
-        console.log(carteX," ",carteY) ;
-        firstChoice = board.getCard(carteX,carteY) ;
-        console.log("premier choix") ;
-        return 0 ;
-    }
-    turnof++ ;
-    //*********remplacer quand on aura la méthode*********\\
-    let card = board.getCard(carteX,carteY) ;
-    let card2 = firstChoice ;
-    if(card == null || card2 == null) {
-        return {board : board, teams : teams} ;
-    }
-    //****************************************************\\
-    let res = card.compare(card2) ;
-    console.log("res : "+res) ;
-    switch (res) {
-        case 0 :
-            console.log("0") ;
-            board.removeCard(card, card2);
-            break;
-        case -1 :
-            console.log("-1") ;
-            board.removeCard(card2);
-            break;
-        case -2 :
-            console.log("-2") ;
-            board.removeCard(card);
-            break;
-        case -4 :
-            console.log("-4") ;
-            board.removeCard(card, card2);
-            break;
-        default :
-            console.log("default") ;
-            switch (res[1]) {
-                case 'bleu' :
-                    teams[0].increaseScore(res[0]);
-                    break;
-                case 'rouge' :
-                    teams[1].increaseScore(res[0]);
-                    break;
-                case 'vert' :
-                    teams[2].increaseScore(res[0]);
-                    break;
-                case 'orange' :
-                    teams[3].increaseScore(res[0]);
-                    break;
-                case 'jaune' :
-                    teams[4].increaseScore(res[0]);
-                    break;
-            }
-            break;
-    }
-    firstChoice = null ;
-    return {board : board, teams : teams} ;
-}
-function endGame(pseudo) {
-    console.log("endGame");
-    var sizeInGame = Object.keys(inGame).length;
-    delete inGame[pseudo];
-    if (sizeInGame == 1) {
-        return {status: -1, vainqueur: joueurs[0]};
-    }
-    return {status: 0, resultat: 'Partie terminée'};
-}
 
     /**
      *  Ajoute l'utilisateur à l'ensemble
@@ -352,6 +339,7 @@ function endGame(pseudo) {
     function ajouter(pseudo) {
         joueurs[pseudo] = pseudo;
         scores[pseudo] = 0;
+
         console.log(joueurs);
     }
 

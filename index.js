@@ -24,10 +24,10 @@ app.get('/', function(req, res) {
 
 var clients = {};       // { id -> socket, ... }
 var players = {};        // { id -> inGameValue, ... }
-var games = {};         // { id -> game, ... }
+
 
 /***************************************************************
- *              Gestion des défis Chi-Fou-Mi
+ *              Gestion des parties en cours
  ***************************************************************/
 const goldgame = require("./goldGame.js");
 
@@ -71,7 +71,6 @@ io.on('connection', function (socket) {
         clients[id] = socket;
         ajouter(currentID);
         // log
-        console.log("Nouvel utilisateur : " + currentID);
         // scores
         var scores = JSON.parse(goldgame.scoresJSON());
         // envoi d'un message de bienvenue à ce client
@@ -115,41 +114,45 @@ io.on('connection', function (socket) {
     let goldGame ;
     socket.on("goldgame", function(data) {
         var res = goldgame.startGame();
+        console.log("numero game " + res.numGame);
         var scores = JSON.parse(goldgame.scoresJSON());
         switch (res.status) {
             case -1 :
                 socket.emit("message", { from: null, to: currentID, text: "Aucun autre joueur n'est disponible pour le moment", date: Date.now() });
                 break;
             case 0:
-                Object.keys(players).forEach(key => {
-                    console.log(key, players[key]);
-                    if (players[key] == false) {
-                        players[key] = true;
-                        clients[key].emit("goldgame", {date: Date.now() });
-                        clients[key].emit("message", { from: null, to: null, text: "Début du jeu", date: Date.now(), status: 0 });
-                        clients[key].emit("liste", scores);
-                    }
-                });
+                console.log ("game " + res.numGame);
+                socket.join(res.numGame);
+                io.to(res.numGame).emit("goldgame", {date: Date.now() , idGame: res.numGame});
+                io.to(res.numGame).emit("message", { from: null, to: null, text: "Début de la partie " + res.numGame, date: Date.now() });
+                io.to(res.numGame).emit("liste", scores);
 
                 break;
             //
         }
     });
 
+    function isInGame(id){
+        for (let g in games){
+            if (games[g][id]){
+                return g;
+            }
+        }
+        return false;
+    }
 
     socket.on("choice", function(data) {
         goldGame = goldgame.update();
         let res = goldgame.turn(data.player, data.carteX, data.carteY);
-        switch (res) {
+
+        switch (res.status) {
             case 0:
-                console.log("First choice");
-                io.emit("showCard", {x: data.carteX, y: data.carteY, img: goldGame.board.getCardImg(data.carteX, data.carteY), secondChoice: false});
+                io.to(data.gameID).emit("showCard", {x: data.carteX, y: data.carteY, img: goldGame.board.getCardImg(data.carteX, data.carteY), secondChoice: false});
                 return 0;
             case -10 :
-                socket.emit("message", { from: null, to: data.player, text: "C'est pas à vous de jouer", date: Date.now() });
+                socket.emit("message", { from: null, to: data.player, text: res.resultat, date: Date.now() });
                 break;
             default:
-                console.log("Second choice");
                 io.emit("showCard", {x: data.carteX, y: data.carteY, img: goldGame.board.getCardImg(data.carteX, data.carteY), secondChoice: true});
                 io.emit("endturn", res);
         }
@@ -159,42 +162,6 @@ io.on('connection', function (socket) {
     });
 
 
-    async function game() {
-        for (let i = 0; i < 3; i++) {
-            console.log("teampseudo : " + init.teams[i].pseudo);
-            if (init.teams[i].pseudo == "neutre") {
-                continue;
-            }
-            await asyncTurn(init.teams[i].pseudo,i) ;
-            endTurn();
-            console.log("fin du tour");
-            i++;
-        }
-        console.log("fin du jeu");
-    }
-    function asyncTurn(pseudo,turnnb) {
-        return new Promise(function(resolve,reject) {
-            console.log("tour de " + pseudo);
-            io.emit("turn", {player: pseudo, nb: turnnb});
-            console.log("after emit") ;
-            socket.on("choice", function (data) {
-                console.log("choice");
-                resolve(data) ;
-            });
-            setTimeout(reject,10000);
-        }).then(
-            function(data){
-                console.log("resolve");
-                console.log(data);
-                init.board = goldgame.turn(init.board, data.player, init.teams, data.carteX, data.carteY);
-            }
-        ).catch(
-            function(data) {
-                console.log("reject");
-                console.log(data);
-            });
-
-    }
     function endTurn() {
         io.emit("endTurn", {newBoard: init.board});
     }

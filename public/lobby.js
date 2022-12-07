@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
 
     var inGame = false;
 
+    var idGame;
     // tous les utilisateurs (utile pour la complétion)
     var users = [];
 
@@ -35,11 +36,9 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     // réception du message de bienvenue
     sock.on("bienvenue", function(liste) {
         if (currentUser) {
-            console.log("Bienvenue " + currentUser);
             // on change l'affichage du bouton
             document.getElementById("btnConnecter").value = "Se connecter";
             document.getElementById("btnConnecter").disabled = false;
-
             // on vide les zones de saisie
             document.querySelector("#content main").innerHTML = "";
             document.querySelector("#content2 main").innerHTML = "";
@@ -74,10 +73,6 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         }
     });
     sock.on("board", function(data) {
-        console.log(data.board);
-        console.log("board");
-        console.log(data.teams) ;
-        console.log("teams") ;
         board = board;
     });
     // réception d'un défi
@@ -92,7 +87,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             document.getElementById("content2").classList.remove("buzz");
         }, 500);
         document.querySelector("#content2 main").innerHTML = "";
-
+        idGame = liste.id;
         afficherListe(liste);
         addListeners();
 
@@ -104,7 +99,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             //****************** Faire choix d'un joueur ******************\\
             let carteX = [0,1];
             let carteY = [0,1];
-            sock.emit("choice", {carteX: carteX, carteY: carteY, player: turn.player.pseudo});
+            sock.emit("choice", {carteX: carteX, carteY: carteY, player: turn.player.pseudo, gameID: idGame});
 
         }
     })
@@ -126,9 +121,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         if(data.secondChoice) {
             showNextTurnButton() ;
         }
-        console.log("showCard x " + data.x + " y " + data.y);
         let id = data.x*10 + data.y;
-        console.log("id" + id);
 
         let cardHTML = document.getElementById(id);
         if(data.img=="img/empty.png") {
@@ -169,7 +162,6 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     }
 
     function start () {
-        console.log("start");
         sock.emit("goldgame");
     }
 
@@ -307,7 +299,6 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         if (confirm("Quitter la partie ?")) {
             sock.emit("leavegame");
             inGame = false;
-            console.log ("leavegame");
             document.getElementById("radio2").checked = true;
             setMessages();
 
@@ -429,7 +420,6 @@ document.addEventListener("DOMContentLoaded", function(_e) {
                 historique.suivant();
                 break;
             case 13 :   // touche entrée
-                console.log("envoi");
                 envoyer();
             default:
                 completion.reset();
@@ -446,7 +436,6 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         for(var j = 0 ; j < 8 ; j++) {
             for(var i = 0 ; i < 8 ; i++) {
                 let id = j*10 + i;
-                console.log("id = ", id );
                 document.getElementById("" + id).addEventListener("click", function() {
                     clicked(id);
                 });
@@ -454,11 +443,9 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         }
     }
     function clicked(id) {
-        console.log("endturn", endTurn);
         if(!endTurn) {
             let x = Math.floor(id/10);
             let y = id%10;
-            console.log("clicked : ", x, y);
             sock.emit("choice", {player : currentUser ,carteX: x, carteY: y});
         }
     }
@@ -488,7 +475,6 @@ document.addEventListener("DOMContentLoaded", function(_e) {
                 }
             }
         }
-        console.log("nextTurn");
         endTurn = true;
     });
 
