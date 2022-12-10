@@ -267,33 +267,46 @@ function game(board,teams) {
     }
 
     let firstChoice = null ;
-    function turn(joueur, carteX, carteY) {
-        if(turnof == 5) {
+    let turnsave = null ;
+    function resetTurn() {
+        firstChoice = null ;
+        turnof = turnsave ;
+        turnsave = null ;
+    }
+    function turn(joueur, carteX, carteY,choice) {
+        var goldrush = false ;
+        turnsave = turnof ;
+        if(board.getCardsLeft()<=10) {
+            goldrush = true ;
+        }
+        if(turnof > 5) {
             turnof = 0 ;
         }
         if(!isTurnof(joueur,teams)) {
             return {status: -10, resultat: 'Ce n\'est pas votre tour'} ;
         }
-        if(firstChoice == null) {
-
+        console.log("choice gg" + choice) ;
+        if(choice == 0) {
             firstChoice = board.getCard(carteX,carteY) ;
-
-            return 0 ;
+            console.log("img : " + firstChoice.getImg()) ;
+            return {status: 0, board : board, teams : teams, img : firstChoice.getImg(), goldrush : goldrush} ;
         }
-        turnof++ ;
+        turnof+=2 ;
         //*********remplacer quand on aura la méthode*********\\
         let card = board.getCard(carteX,carteY) ;
         let card2 = firstChoice ;
         if(card == null || card2 == null) {
+            console.log("bug gg") ;
             return {board : board, teams : teams} ;
         }
         //****************************************************\\
         let res = card.compare(card2) ;
         console.log("res : "+res) ;
+        let boardsave = board ;
         switch (res) {
-            case 0 :
+            case 0 -3 :
                 console.log("0") ;
-                board.removeCard(card, card2);
+                //board.removeCard(card, card2);
                 break;
             case -1 :
                 console.log("-1") ;
@@ -329,7 +342,7 @@ function game(board,teams) {
                 break;
         }
         firstChoice = null ;
-        return {board : board, teams : teams, numGame: games} ;
+        return {board : boardsave, teams : teams, numGame: games, result : res, img : card.getImg(),status: 1, goldrush: goldrush} ;
     }
     function endGame(pseudo) {
         console.log("endGame");
@@ -374,4 +387,4 @@ function game(board,teams) {
 
 
 // Définition des fonctions exportées
-module.exports = { ajouter, supprimer, scoresJSON, startGame, turn, endGame, update};
+module.exports = { ajouter, supprimer, scoresJSON, startGame, turn, endGame, resetTurn,update};
