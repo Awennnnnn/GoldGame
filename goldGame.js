@@ -69,7 +69,7 @@ class team {
                 this.color = "orange" ;
                 break
             case 4 :
-                this.color = "jaune" ;
+                this.color = "violet" ;
                 break
         }
 
@@ -122,6 +122,13 @@ class Board {
     }
 }
 
+class Game {
+    constructor(id,teams,board) {
+        this.id = id;
+        this.teams = teams;
+        this.board = board;
+    }
+}
 function shuffle(array) {
     let currentIndex = array.length,  randomIndex;
 
@@ -193,11 +200,12 @@ function instantiateBoard() {
             cards.push(new Card("mineur", "img/mineur5o.png", "orange", 5)) ;
         }
     }
-    board = new Board(cards) ;
-
+    return new Board(cards) ;
 }
 
-const teams = [];
+
+var gamesInstances = [];
+
 function nbPlayersinGame() {
     let nb = 0;
     for(let i in inGame){
@@ -207,7 +215,9 @@ function nbPlayersinGame() {
     }
     return nb;
 }
-function startGame() {
+
+function startGame(numGame) {
+    var teams = [];
     var size = Object.keys(joueurs).length;
     var sizeInGame = nbPlayersinGame();
     console.log("joueur : "+ size) ;
@@ -268,8 +278,8 @@ function startGame() {
         if(size==2) {
             teams.push(new team("neutre",i)) ;
         }*/
+        gamesInstances.push(new Game(numGame,teams, instantiateBoard())) ;
         initPlayers();
-        instantiateBoard();
         return { status: 0, board: board,teams : teams} ;
     }
 }
@@ -310,11 +320,7 @@ function game(board,teams) {
 
     let firstChoice = null ;
     let turnsave = null ;
-    function resetTurn() {
-        firstChoice = null ;
-        turnof = turnsave ;
-        turnsave = null ;
-    }
+
     function turn(joueur, carteX, carteY,choice) {
         console.log("tour de " + turnof) ;
         var goldrush = false ;
@@ -338,9 +344,9 @@ function game(board,teams) {
         //*********remplacer quand on aura la méthode*********\\
         let card = board.getCard(carteX,carteY) ;
         let card2 = firstChoice ;
-        if(card == null || card2 == null) {
-            console.log("bug gg") ;
-            return {board : board, teams : teams} ;
+        if(card === card2) {
+            console.log("Meme carte") ;
+            return -2 ;
         }
         //****************************************************\\
         let res = card.compare(card2) ;
@@ -388,9 +394,6 @@ function game(board,teams) {
         firstChoice = null ;
         return {board : boardsave, teams : teams, numGame: games, result : res, img : card.getImg(),status: 1, goldrush: goldrush} ;
     }
-    function nextTurn(player) {
-        turnof=+2 ;
-    }
     function endGame(pseudo) {
         console.log("endGame");
         delete inGame[pseudo];
@@ -434,4 +437,4 @@ function game(board,teams) {
 
 
 // Définition des fonctions exportées
-module.exports = { ajouter, supprimer, scoresJSON, startGame, turn, endGame, resetTurn, nextTurn,update};
+module.exports = { ajouter, supprimer, scoresJSON, startGame, turn, endGame};

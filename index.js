@@ -114,7 +114,7 @@ io.on('connection', function (socket) {
      */
     let goldGame ;
     socket.on("goldgame", function() {
-        var res = goldgame.startGame();
+        var res = goldgame.startGame(numGame);
         //io.emit("board", res.board);
         var scores = JSON.parse(goldgame.scoresJSON());
         switch (res.status) {
@@ -134,19 +134,23 @@ io.on('connection', function (socket) {
     socket.on("choice", function(data) {
         console.log("choice index = " + data.choice);
         console.log("waitNextTurn = " + waitNextTurn);
-        let res = goldgame.turn(data.player, data.carteX, data.carteY,data.choice);
-        console.log("res status = " + res.status);
-        console.log("res result = " + res.result);
-        if(waitNextTurn == 1){
+        let res = goldgame.turn(data.player, data.carteX, data.carteY,data.choice, waitNextTurn);
+        if(res == -1){
             socket.emit("message", { from: null, to: data.player, text: "Veuillez appuyer sur le bouton next turn", date: Date.now() });
             return ;
         }
+        console.log("res status = " + res.status);
+        console.log("res result = " + res.result);
+
         switch (res.status) {
             case -1 :
                 socket.emit("message", { from: null, to: data.player, text: "C'est pas à vous de jouer", date: Date.now() });
                 break;
             case -10 :
                 socket.emit("message", { from: null, to: data.player, text: "C'est pas à vous de jouer", date: Date.now() });
+                break;
+            case -2 :
+                socket.emit("message", { from: null, to: data.player, text: "Vous avez déjà cette carte joué", date: Date.now() });
                 break;
             case 0 :
                 io.to(data.gameID).emit("showCard", {x: data.carteX, y: data.carteY, board : res.board, img : res.img, choice : 0});
@@ -162,7 +166,6 @@ io.on('connection', function (socket) {
         }
     });
     socket.on("nextTurn", function(data) {
-        waitNextTurn = 0 ;
         io.emit("nextTurn", {firstCard : data.firstCard, secondCard : data.secondCard, result : data.result});
     });
 
