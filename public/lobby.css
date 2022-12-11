@@ -215,7 +215,7 @@ img {
 }
 
 #nextTurn{
-    display : block ;
+    display : none ;
     position: relative;
     margin-left: auto;
     margin-right: auto;

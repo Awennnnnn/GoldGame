@@ -122,7 +122,7 @@ io.on('connection', function (socket) {
                 socket.emit("message", { from: null, to: currentID, text: "Aucun autre joueur n'est disponible pour le moment", date: Date.now() });
                 break;
             case 0:
-                io.to(numGame).emit("goldgame", {date: Date.now() , idGame: numGame});
+                io.to(numGame).emit("goldgame", {date: Date.now() , idGame: numGame, teams : res.teams});
                 io.to(numGame).emit("message", { from: null, to: null, text: "Début de la partie " + numGame, date: Date.now() });
                 io.to(numGame).emit("liste", scores);
                 numGame++;
@@ -133,26 +133,35 @@ io.on('connection', function (socket) {
 
 
     socket.on("choice", function(data) {
-        goldGame = goldgame.update();
-        let res = goldgame.turn(data.player, data.carteX, data.carteY);
+        console.log("choice index = " + data.choice);
+        let res = goldgame.turn(data.player, data.carteX, data.carteY,data.choice);
+        console.log("res status = " + res.status);
+        console.log("res result = " + res.result);
+        if(res.result==undefined && res.status==1){
+            goldgame.resetTurn() ;
+            return ;
+        }
         switch (res.status) {
             case -1 :
                 socket.emit("message", { from: null, to: data.player, text: "C'est pas à vous de jouer", date: Date.now() });
                 break;
-            case 0:
-                console.log("First choice");
-                io.to(data.gameID).emit("showCard", {x: data.carteX, y: data.carteY, img: goldGame.board.getCardImg(data.carteX, data.carteY), secondChoice: false});
-                return 0;
             case -10 :
                 socket.emit("message", { from: null, to: data.player, text: "C'est pas à vous de jouer", date: Date.now() });
                 break;
-            default:
-                console.log("Second choice");
-                io.to(data.gameID).emit("showCard", {x: data.carteX, y: data.carteY, img: goldGame.board.getCardImg(data.carteX, data.carteY), secondChoice: true});
+            case 0 :
+                io.to(data.gameID).emit("showCard", {x: data.carteX, y: data.carteY, board : res.board, img : res.img, choice : 0});
+                break ;
+            case 1:
+                console.log(data.choice) ;
+                console.log("Second choice index");
+                io.to(data.gameID).emit("showCard", {x: data.carteX, y: data.carteY, img: res.img, choice: data.choice, board : res.board, result: res.result, player : data.player, teams : res.teams});
+        }
+        if(res.goldrush){
+            io.to(data.gameID).emit("message", {from: null, to :null, board : res.board, img : res.img, choice : 0});
         }
     });
     socket.on("nextTurn", function(data) {
-        io.emit("nextTurn");
+        io.emit("nextTurn", {firstCard : data.firstCard, secondCard : data.secondCard, result : data.result});
     });
 
 
