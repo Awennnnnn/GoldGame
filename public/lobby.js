@@ -334,7 +334,6 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             console.log ("leavegame");
             document.getElementById("radio2").checked = true;
             setMessages();
-
         }
     }
 
@@ -548,7 +547,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             btn.style.display = "none" ;
             endTurn = 0 ;
             switchRes(result,firstCard,secondCard);
-            sock.emit("nextTurn", {firstCard : firstCard, secondCard : secondCard, result: result, game: idGame});
+            sock.emit("nextTurn", {firstCard : firstCard, secondCard : secondCard, result: result, player : currentUser, gameID: idGame});
         });
 
     }

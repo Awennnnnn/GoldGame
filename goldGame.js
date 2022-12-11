@@ -216,7 +216,47 @@ function startGame() {
         return { status: -1, resultat: 'Nombre de joueurs incorrect'} ;
     }
     else {
-        let i = 0;
+        let names = [];
+        for(name in joueurs) {
+            console.log("name = " + name);
+            names.push(name);
+        }
+        switch (size) {
+            case 2 :
+                console.log("2 joueurs");
+                teams.push(new team(names[0],0));
+                teams.push(new team(names[1],1));
+                teams.push(new team(names[0],2));
+                teams.push(new team(names[1],3));
+                teams.push(new team("IA",4));
+                break;
+            case 3 :
+                console.log("3 joueurs");
+                teams.push(new team(names[0],0));
+                teams.push(new team(names[1],1));
+                teams.push(new team(names[2],2));
+                teams.push(new team("IA",4));
+                teams.push(new team("IA",4));
+                break;
+            case 4 :
+                console.log("4 joueurs");
+                teams.push(new team(names[0],0));
+                teams.push(new team(names[1],1));
+                teams.push(new team(names[2],2));
+                teams.push(new team(names[3],3));
+                teams.push(new team("IA",4));
+                break;
+            case 5 :
+                console.log("5 joueurs");
+                teams.push(new team(names[0],0));
+                teams.push(new team(names[1],1));
+                teams.push(new team(names[2],2));
+                teams.push(new team(names[3],3));
+                teams.push(new team(names[4],4));
+                break;
+
+        }
+        /*let i = 0;
         for(let nickname in joueurs) {
             teams.push(new team(nickname,i)) ;
             i++ ;
@@ -227,9 +267,8 @@ function startGame() {
         }
         if(size==2) {
             teams.push(new team("neutre",i)) ;
-        }
+        }*/
         initPlayers();
-
         instantiateBoard();
         return { status: 0, board: board,teams : teams} ;
     }
@@ -245,7 +284,10 @@ function initPlayers() {
 }
 
     function isTurnof(joueur) {
-        if(teams[turnof].pseudo==="neutre") {
+        if(teams[turnof].pseudo==="IA") {
+            turnof++ ;
+            // CODER IA
+            console.log("tour de l'IA") ;
             return true ;
         }
         return teams[turnof].pseudo == joueur ;
@@ -264,7 +306,7 @@ function initPlayers() {
         if(board.getCardsLeft()<=10) {
             goldrush = true ;
         }
-        if(turnof > 5) {
+        if(turnof >= 5) {
             turnof = 0 ;
         }
         if(!isTurnof(joueur,teams)) {
@@ -276,7 +318,6 @@ function initPlayers() {
             console.log("img : " + firstChoice.getImg()) ;
             return {status: 0, board : board, teams : teams, img : firstChoice.getImg(), goldrush : goldrush} ;
         }
-        turnof+=2 ;
         //*********remplacer quand on aura la méthode*********\\
         let card = board.getCard(carteX,carteY) ;
         let card2 = firstChoice ;
@@ -326,8 +367,12 @@ function initPlayers() {
                 }
                 break;
         }
+        turnof++ ;
         firstChoice = null ;
         return {board : boardsave, teams : teams, numGame: games, result : res, img : card.getImg(),status: 1, goldrush: goldrush} ;
+    }
+    function nextTurn(player) {
+        turnof=+2 ;
     }
     function endGame(pseudo) {
         console.log("endGame");
@@ -372,4 +417,4 @@ function initPlayers() {
 
 
 // Définition des fonctions exportées
-module.exports = { ajouter, supprimer, scoresJSON, startGame, turn, endGame, resetTurn};
+module.exports = { ajouter, supprimer, scoresJSON, startGame, turn, endGame, resetTurn, nextTurn,update};
