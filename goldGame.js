@@ -417,4 +417,4 @@ function initPlayers() {
 
 
 // Définition des fonctions exportées
-module.exports = { ajouter, supprimer, scoresJSON, startGame, turn, endGame, resetTurn, nextTurn,update};
+module.exports = { ajouter, supprimer, scoresJSON, startGame, turn, endGame, nextTurn};

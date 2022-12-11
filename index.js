@@ -156,6 +156,7 @@ io.on('connection', function (socket) {
                 console.log("Second choice index");
                 waitNextTurn = 1 ;
                 io.to(data.gameID).emit("showCard", {x: data.carteX, y: data.carteY, img: res.img, choice: data.choice, board : res.board, result: res.result, player : data.player, teams : res.teams});
+                io.to(data.gameID).emit("liste", JSON.parse(goldgame.scoresJSON()));
         }
         if(res.goldrush){
             io.to(data.gameID).emit("message", {from: null, to :null, board : res.board, img : res.img, choice : 0});
