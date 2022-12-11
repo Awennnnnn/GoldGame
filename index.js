@@ -180,10 +180,10 @@ io.on('connection', function (socket) {
         }
     });
 
-    socket.on("leavegame", (idGame) => {
+    socket.on("leavegame", function(data) {
         var res = goldgame.endGame(currentID);
         socket.broadcast.emit("message", { from: null, to: null, text: currentID + " a quitté la partie", date: Date.now() } );
-        socket.leave(idGame);
+        socket.leave(data.gameID);
         socket.join(numGame);
     });
 

@@ -304,7 +304,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
      */
     function leaveGame() {
         if (confirm("Quitter la partie ?")) {
-            sock.emit("leavegame", idGame);
+            sock.emit("leavegame", {gameID: idGame});
             inGame = false;
             console.log("id de la partie : " + idGame);
             console.log ("leavegame");
