@@ -548,7 +548,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             btn.style.display = "none" ;
             endTurn = 0 ;
             switchRes(result,firstCard,secondCard);
-            sock.emit("nextTurn", {firstCard : firstCard, secondCard : secondCard, result: result});
+            sock.emit("nextTurn", {firstCard : firstCard, secondCard : secondCard, result: result, player : currentUser, gameID: idGame});
         });
 
     }

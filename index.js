@@ -127,18 +127,18 @@ io.on('connection', function (socket) {
                 io.to(numGame).emit("liste", scores);
                 numGame++;
                 break;
-            //
         }
     });
 
-
+    let waitNextTurn = 0 ;
     socket.on("choice", function(data) {
         console.log("choice index = " + data.choice);
+        console.log("waitNextTurn = " + waitNextTurn);
         let res = goldgame.turn(data.player, data.carteX, data.carteY,data.choice);
         console.log("res status = " + res.status);
         console.log("res result = " + res.result);
-        if(res.result==undefined && res.status==1){
-            goldgame.resetTurn() ;
+        if(waitNextTurn == 1){
+            socket.emit("message", { from: null, to: data.player, text: "Veuillez appuyer sur le bouton next turn", date: Date.now() });
             return ;
         }
         switch (res.status) {
@@ -154,6 +154,7 @@ io.on('connection', function (socket) {
             case 1:
                 console.log(data.choice) ;
                 console.log("Second choice index");
+                waitNextTurn = 1 ;
                 io.to(data.gameID).emit("showCard", {x: data.carteX, y: data.carteY, img: res.img, choice: data.choice, board : res.board, result: res.result, player : data.player, teams : res.teams});
         }
         if(res.goldrush){
@@ -161,6 +162,7 @@ io.on('connection', function (socket) {
         }
     });
     socket.on("nextTurn", function(data) {
+        waitNextTurn = 0 ;
         io.emit("nextTurn", {firstCard : data.firstCard, secondCard : data.secondCard, result : data.result});
     });
 
