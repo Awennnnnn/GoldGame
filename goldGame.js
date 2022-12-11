@@ -243,22 +243,7 @@ function initPlayers() {
     }
     console.log("joueur en jeu2 : "+ nbPlayersinGame()) ;
 }
-function update() {
-    return { board: board, teams : teams} ;
-}
-function game(board,teams) {
-    for (let c in joueurs) {
-        if (inGame[c] == undefined) {
-            inGame[c] = joueurs[c];
-        }
-    }
-    for(var j = 0 ; j < board.size/2/teams.size ; j++) {
-        for(joueur of teams) {
-            turn(board,joueur,teams) ;
-        }
-    }
-    return joueurs[0] ;
-}
+
     function isTurnof(joueur) {
         if(teams[turnof].pseudo==="neutre") {
             return true ;
@@ -324,19 +309,19 @@ function game(board,teams) {
                 console.log("default") ;
                 switch (res[1]) {
                     case 'bleu' :
-                        teams[0].increaseScore(res[0]);
+                        scores[teams[0].pseudo] += res[0];
                         break;
                     case 'rouge' :
-                        teams[1].increaseScore(res[0]);
+                        scores[teams[1].pseudo] += res[0];
                         break;
                     case 'vert' :
-                        teams[2].increaseScore(res[0]);
+                        scores[teams[2].pseudo] += res[0];
                         break;
                     case 'orange' :
-                        teams[3].increaseScore(res[0]);
+                        scores[teams[3].pseudo] += res[0];
                         break;
                     case 'jaune' :
-                        teams[4].increaseScore(res[0]);
+                        scores[teams[4].pseudo] += res[0];
                         break;
                 }
                 break;
@@ -387,4 +372,4 @@ function game(board,teams) {
 
 
 // Définition des fonctions exportées
-module.exports = { ajouter, supprimer, scoresJSON, startGame, turn, endGame, resetTurn,update};
+module.exports = { ajouter, supprimer, scoresJSON, startGame, turn, endGame, resetTurn};

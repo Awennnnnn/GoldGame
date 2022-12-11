@@ -84,10 +84,11 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     sock.on("goldgame", function(liste) {
         // petit effet spécial (class "buzz" à ajouter pour faire vibrer l'affichage)
         inGame = true;
-        console.log(liste.idGame) ;
+
         document.getElementById("radio3").checked = true;
         document.getElementById("content2").classList.add("buzz");
         document.getElementById("loginInGame").innerHTML = currentUser;
+        resetCards();
         setMessages();
         setTimeout(function() {
             document.getElementById("content2").classList.remove("buzz");
@@ -333,6 +334,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             console.log ("leavegame");
             document.getElementById("radio2").checked = true;
             setMessages();
+
         }
     }
 
@@ -491,10 +493,8 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     function resetCards() {
         for(var j = 0 ; j < 8 ; j++) {
             for(var i = 0 ; i < 8 ; i++) {
-                let id = j*10 + i;
-                if(!document.getElementById("" + id).innerHTML == "") {
-                    document.getElementById("" + id).innerHTML = "<img src=\"./img/carteGold.png\" alt=\"carteGold\">";
-                }
+                let id = j * 10 + i;
+                document.getElementById("" + id).innerHTML = "<img src=\"./img/carteGold.png\" alt=\"carteGold\">";
             }
         }
     }
@@ -548,7 +548,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             btn.style.display = "none" ;
             endTurn = 0 ;
             switchRes(result,firstCard,secondCard);
-            sock.emit("nextTurn", {firstCard : firstCard, secondCard : secondCard, result: result});
+            sock.emit("nextTurn", {firstCard : firstCard, secondCard : secondCard, result: result, game: idGame});
         });
 
     }
