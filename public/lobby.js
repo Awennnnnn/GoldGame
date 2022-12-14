@@ -99,15 +99,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         addListeners();
         teams = liste.teams;
     });
-    sock.on("turn", function (turn) {
-        if(turn.player == currentUser) {
-            //****************** Faire choix d'un joueur ******************\\
-            let carteX = [0,1];
-            let carteY = [0,1];
-            sock.emit("choice", {carteX: carteX, carteY: carteY, player: turn.player.pseudo});
 
-        }
-    })
     // gestion des déconnexions de la socket --> retour à l'accueil
     sock.on("disconnect", function(reason) {
         inGame = false;
@@ -119,8 +111,6 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     });
     let firstCard = null;
     sock.on("showCard", function (data) {
-        console.log("SHOWCARD")
-        console.log("CHOICE NB : " + data.choice)
         let id = data.x*10 + data.y;
         let cardHTML = document.getElementById(id);
         switch (data.choice) {
@@ -140,7 +130,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
                 }
 
         }
-        console.log("SHOWCARD END")
+
     }) ;
     function setMessages () {
         if (!inGame) {
@@ -462,7 +452,6 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         btn.addEventListener("click", function() {
             btn.style.display = "none" ;
             endTurn = 0 ;
-            console.log("CLICKED NEXT TURN");
             switchRes(ressave,firstCardSave,secondCardSave);
             sock.emit("nextTurn", {firstCard : firstCardSave, secondCard : secondCardSave, result: ressave, player : currentUser, gameID: idGame});
         });
@@ -522,21 +511,17 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     }
 
     function showNextTurnButton(result,firstCard,secondCard) {
-        console.log("showNextTurnButton : ", result);
-        console.log("firstCard : ", firstCard);
-        console.log("secondCard : ", secondCard);
         ressave = result ;
         firstCardSave = firstCard ;
         secondCardSave = secondCard ;
         let btn = document.getElementById("nextTurn");
         btn.style.display = "block";
-        console.log("SHOWNEXTTURNBUTTON END");
+
     }
     sock.on("nextTurn", function(data) {
         if(data.player == currentUser) {
             return;
         }
-        console.log("received nextTurn", data);
         switchRes(data.result,data.firstCard,data.secondCard);
     });
 

@@ -74,9 +74,7 @@ class team {
         }
 
     }
-    increaseScore(points){
-        this.score += points;
-    }
+
 }
 
 class Board {
@@ -149,6 +147,8 @@ var joueurs = {};
 var inGame = {};
 // nombre de parties jouées
 var games = 0;
+// tableau des joueurs deco
+var deco = {};
 
 /**
  *  Enregistre un défi ou résoud une bataille entre deux joueurs.
@@ -215,8 +215,6 @@ function startGame(numGame) {
 
     var size = Object.keys(joueurs).length;
     var sizeInGame = nbPlayersinGame();
-    console.log("joueur : "+ size) ;
-    console.log("joueur en jeu1 : "+ sizeInGame) ;
     if(size - sizeInGame < 2 || size - sizeInGame > 5) {
         return { status: -1, resultat: 'Nombre de joueurs incorrect'} ;
     }
@@ -267,30 +265,45 @@ function startGame(numGame) {
         initPlayers();
         var game = new Game (numGame,teams, instantiateBoard()) ;
         gamesInstances[numGame] = game ;
+
         return { status: 0, game: game } ;
     }
 }
 
-function initPlayers() {
-    for (let nickname in joueurs) {
-        if (!inGame[nickname]) {
-            inGame[nickname] = true;
+    function initPlayers() {
+        for (let nickname in joueurs) {
+            if (!inGame[nickname]) {
+                inGame[nickname] = true;
+            }
         }
     }
-    console.log("joueur en jeu2 : "+ nbPlayersinGame()) ;
-}
+
+    function IAgenerateChoice(idGame) {
+        let x = Math.floor(Math.random() * 77);
+        let y = Math.floor(Math.random() * 77);
+        let choice = gamesInstances[idGame].board[x][y];
+        while (choice == null) {
+            x = Math.floor(Math.random() * 77);
+            y = Math.floor(Math.random() * 77);
+            choice = gamesInstances[idGame].board[x][y];
+        }
+        return choice;
+
+    }
 
     function isTurnof(joueur, idGame) {
-        if(gamesInstances[idGame].teams[gamesInstances[idGame].turnof].pseudo === "neutre") {
-            gamesInstances[idGame].turnof++ ;
-            // CODER IA
-            console.log("tour de l'IA") ;
-            return true ;
-        }
         return gamesInstances[idGame].teams[gamesInstances[idGame].turnof].pseudo == joueur ;
     }
 
+    function isDisconnected(pseudo) {
+        return deco[pseudo];
+    }
 
+    function increaseScore (pseudo, pts) {
+        if (pseudo != "neutre") {
+            scores[pseudo] += pts;
+        }
+    }
 
     function turn(joueur, carteX, carteY,choice, idGame) {
         var goldrush = false ;
@@ -298,6 +311,7 @@ function initPlayers() {
         if(gamesInstances[idGame].board.getCardsLeft()<=10) {
             goldrush = true ;
         }
+
         if(gamesInstances[idGame].turnof >= 5) {
             gamesInstances[idGame].turnof = 0 ;
         }
@@ -305,19 +319,37 @@ function initPlayers() {
         if(!isTurnof(joueur, idGame)) {
             return {status: -10, resultat: 'Ce n\'est pas votre tour'} ;
         }
+
         if(choice == 0) {
-            gamesInstances[idGame].firstChoice = gamesInstances[idGame].board.getCard(carteX,carteY) ;
+            if (!isDisconnected(joueur)) {
+                gamesInstances[idGame].firstChoice = gamesInstances[idGame].board.getCard(carteX,carteY) ;
+            } else {
+                console.log("IA first choice");
+                gamesInstances[idGame].firstChoice = IAgenerateChoice(idGame);
+            }
             return {status: 0, game : gamesInstances [idGame], img : gamesInstances[idGame].firstChoice.getImg(), goldrush : goldrush} ;
         }
-        let card = gamesInstances[idGame].board.getCard(carteX,carteY) ;
-        if(gamesInstances[idGame].firstChoice == null) {
-        }
-        let card2 = gamesInstances[idGame].firstChoice ;
-        if(card === card2) {
-            return -2 ;
-        }
-        let res = card.compare(card2) ;
 
+        let card;
+        if (!isDisconnected(joueur)) {
+            card = gamesInstances[idGame].board.getCard(carteX,carteY) ;
+        } else {
+            console.log("IA second choice");
+            card = IAgenerateChoice(idGame);
+            console.log("carte 2 choisie par l'IA : " + card.name);
+        }
+
+        if(gamesInstances[idGame].firstChoice == null) {
+            console.log("CACAAAAAAAAAAAA");
+        }
+
+        let card2 = gamesInstances[idGame].firstChoice ;
+        console.log("carte 1 choisie par l'IA : " + card2.name);
+        if(card === card2) {
+            return { status: -2, resultat: 'Vous ne pouvez pas choisir la même carte'} ;
+        }
+
+        let res = card.compare(card2) ;
 
         switch (res) {
             case 0 -3 :
@@ -334,32 +366,39 @@ function initPlayers() {
             default :
                 switch (res[1]) {
                     case 'bleu' :
-                        scores[gamesInstances[idGame].teams[0].pseudo] += res[0];
+                        increaseScore(gamesInstances[idGame].teams[0].pseudo, res[0]);
                         break;
                     case 'rouge' :
-                        scores[gamesInstances[idGame].teams[1].pseudo] += res[0];
+                        increaseScore(gamesInstances[idGame].teams[1].pseudo, res[0]);
                         break;
                     case 'vert' :
-                        scores[gamesInstances[idGame].teams[2].pseudo] += res[0];
+                        increaseScore(gamesInstances[idGame].teams[2].pseudo, res[0]);
                         break;
                     case 'orange' :
-                        scores[gamesInstances[idGame].teams[3].pseudo] += res[0];
+                        increaseScore(gamesInstances[idGame].teams[3].pseudo, res[0]);
                         break;
                     case 'violet' :
-                        scores[gamesInstances[idGame].teams[4].pseudo] += res[0];
+                        increaseScore(gamesInstances[idGame].teams[4].pseudo, res[0]);
                         break;
                 }
                 break;
         }
+
         gamesInstances[idGame].turnof++ ;
         gamesInstances[idGame].firstChoice = null ;
-        return {game: gamesInstances[idGame], numGame: games, result : res, img : card.getImg(),status: 1, goldrush: goldrush} ;
+        var turnOfIA = gamesInstances[idGame].turnof;
+        if (turnOfIA >= 5) {
+            turnOfIA = 0;
+        }
+
+        return {game: gamesInstances[idGame], numGame: games, result : res, img : card.getImg(),status: 1};
     }
     function endGame(pseudo) {
-        console.log("endGame");
         delete inGame[pseudo];
-        console.log("joueur après quittage" + nbPlayersinGame()) ;
-        //if (sizeInGame == 1) {
+        deco[pseudo] = true;
+        if (sizeInGame == 1) {
+
+        }
           //  return {status: -1, vainqueur: joueurs[0]};
         //}
         //return {status: 0, resultat: 'Partie terminée'};
@@ -371,7 +410,6 @@ function initPlayers() {
     function ajouter(pseudo) {
         joueurs[pseudo] = pseudo;
         scores[pseudo] = 0;
-        console.log(joueurs);
     }
 
     /**
