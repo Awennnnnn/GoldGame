@@ -33,7 +33,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         ":mask:" : "&#128567;"
     }
     var board = null;
-    var teams = null;
+    var scores = null;
     // réception du message de bienvenue
     sock.on("bienvenue", function(liste) {
         if (currentUser) {
@@ -97,7 +97,8 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         idGame = liste.idGame;
         afficherListe(liste);
         addListeners();
-        teams = liste.teams;
+        scores = liste.scores;
+
     });
 
     // gestion des déconnexions de la socket --> retour à l'accueil

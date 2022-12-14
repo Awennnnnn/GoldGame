@@ -134,6 +134,13 @@ io.on('connection', function (socket) {
         }
     });
 
+    function sendColors(teams,gameIDto){
+        console.log("sendColors");
+        for(let team in teams){
+            console.log("nickname : " + team.pseudo);
+            io.to(gameIDto).emit("message", {from : null, to: team.pseudo, text: "Vous êtes "+ team.color, date: Date.now()});
+        }
+    }
     socket.on("choice", function(data) {
         let res = goldgame.turn(data.player, data.carteX, data.carteY,data.choice, data.gameID);
         switch (res.status) {
@@ -144,11 +151,19 @@ io.on('connection', function (socket) {
                 socket.emit("message", { from: null, to: data.player, text: res.resultat, date: Date.now() });
                 break;
             case 0 :
-                io.to(data.gameID).emit("showCard", {x: data.carteX, y: data.carteY, game: res.game, img : res.img, choice : 0,player : data.player});
+                io.to(data.gameID).emit("showCard", {GR : 0, x: data.carteX, y: data.carteY, game: res.game, img : res.img, choice : 0,player : data.player});
                 break;
             case 1:
+                console.log(data.choice) ;
+                console.log("Second choice index");
                 io.to(data.gameID).emit("showCard", {x: data.carteX, y: data.carteY, img: res.img, choice: data.choice, game : res.game, result: res.result, player : data.player});
                 io.to(data.gameID).emit("liste", JSON.parse(goldgame.scoresJSON()));
+                let getCardsLeft = goldgame.getCardsLeft(res.numGame);
+                if(getCardsLeft <= 10){
+                    io.to(data.gameID).emit("message", { from: null, to: null, text: "RUE VERS L'OR", date: Date.now() });
+                }else {
+                    io.to(data.gameID).emit("message", { from: null, to: null, text: "Il reste " + getCardsLeft + " cartes", date: Date.now() });
+                }
                 break;
         }
         if(res.goldrush){

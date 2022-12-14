@@ -1,3 +1,5 @@
+const Console = require("console");
+
 class Card {
     constructor(name, img, color, value) {
         this.name = name;
@@ -99,7 +101,7 @@ class Board {
         for(let card of cards){
             for (let i = 0; i < 8; i++) {
                 for (let j = 0; j < 8; j++) {
-                    if(this.board[i][j] == card){
+                    if(this.board[i][j] === card){
                         this.board[i][j] = null;
                         this.cardsLeft--;
                     }
@@ -265,7 +267,6 @@ function startGame(numGame) {
         initPlayers();
         var game = new Game (numGame,teams, instantiateBoard()) ;
         gamesInstances[numGame] = game ;
-
         return { status: 0, game: game } ;
     }
 }
@@ -304,13 +305,21 @@ function startGame(numGame) {
             scores[pseudo] += pts;
         }
     }
+    function getCardsLeft(idGame) {
+        console.log(idGame)
+        return gamesInstances[idGame].board.getCardsLeft() ;
+    }
 
     function turn(joueur, carteX, carteY,choice, idGame) {
-        var goldrush = false ;
-
-        if(gamesInstances[idGame].board.getCardsLeft()<=10) {
-            goldrush = true ;
+        if(gamesInstances[idGame].board.getCard(carteX,carteY) === null) {
+            return { status: -10, resultat: 'Carte inexistante'} ;
         }
+        //FAIRE CARTE VIDE
+        console.log("DEBUT TOUR : " + joueur) ;
+        console.log("carteX : " + carteX) ;
+        console.log("carteY : " + carteY) ;
+        console.log("choice : " + choice) ;
+        console.log("idGame : " + idGame) ;
 
         if(gamesInstances[idGame].turnof >= 5) {
             gamesInstances[idGame].turnof = 0 ;
@@ -327,7 +336,7 @@ function startGame(numGame) {
                 console.log("IA first choice");
                 gamesInstances[idGame].firstChoice = IAgenerateChoice(idGame);
             }
-            return {status: 0, game : gamesInstances [idGame], img : gamesInstances[idGame].firstChoice.getImg(), goldrush : goldrush} ;
+            return {status: 0, game : gamesInstances [idGame], img : gamesInstances[idGame].firstChoice.getImg()} ;
         }
 
         let card;
@@ -342,9 +351,7 @@ function startGame(numGame) {
         if(gamesInstances[idGame].firstChoice == null) {
             console.log("CACAAAAAAAAAAAA");
         }
-
         let card2 = gamesInstances[idGame].firstChoice ;
-        console.log("carte 1 choisie par l'IA : " + card2.name);
         if(card === card2) {
             return { status: -2, resultat: 'Vous ne pouvez pas choisir la même carte'} ;
         }
@@ -361,7 +368,8 @@ function startGame(numGame) {
                 gamesInstances[idGame].board.removeCard(card);
                 break;
             case -4 :
-                gamesInstances[idGame].board.removeCard(card, card2);
+                gamesInstances[idGame].board.removeCard(card)
+                gamesInstances[idGame].board.removeCard(card2);
                 break;
             default :
                 switch (res[1]) {
@@ -381,9 +389,10 @@ function startGame(numGame) {
                         increaseScore(gamesInstances[idGame].teams[4].pseudo, res[0]);
                         break;
                 }
+                gamesInstances[idGame].board.removeCard(card)
+                gamesInstances[idGame].board.removeCard(card2);
                 break;
         }
-
         gamesInstances[idGame].turnof++ ;
         gamesInstances[idGame].firstChoice = null ;
         var turnOfIA = gamesInstances[idGame].turnof;
@@ -436,4 +445,4 @@ function startGame(numGame) {
 
 
 // Définition des fonctions exportées
-module.exports = { ajouter, supprimer, scoresJSON, startGame, turn, endGame};
+module.exports = { ajouter, supprimer, scoresJSON, startGame, turn, endGame, getCardsLeft};
