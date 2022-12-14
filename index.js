@@ -127,6 +127,7 @@ io.on('connection', function (socket) {
                 io.to(numGame).emit("liste", scores);
                 io.to(numGame).emit("message", { from: null, to: null, text: "C'est à "+ res.game.teams[0].pseudo + " de jouer", date: Date.now() });
                 sendColors(res.game.teams, numGame);
+                gameEnded[numGame] = false;
                 numGame++;
                 break;
         }
@@ -142,7 +143,12 @@ io.on('connection', function (socket) {
             io.to(gameIDto).emit("message", { from: null, to: null, text: "Joueur " + teams[i].pseudo + " porte la couleur " + teams[i].color, date: Date.now() });
         }
     }
+
+    let gameEnded = [] ;
     socket.on("choice", function(data) {
+        if(gameEnded[data.idGame] == true){
+            return;
+        }
         console.log("choice index = " + data.choice);
         let res = goldgame.turn(data.player, data.carteX, data.carteY,data.choice, data.gameID);
         console.log("resstatus = " + res.status);
@@ -166,6 +172,10 @@ io.on('connection', function (socket) {
                 io.to(data.gameID).emit("showCard", {GR : 0, x: data.carteX, y: data.carteY, img: res.img, choice: data.choice, game : res.game, result: res.result, player : data.player});
                 io.to(data.gameID).emit("liste", JSON.parse(goldgame.scoresJSON()));
                 let getCardsLeft = goldgame.getCardsLeft(res.numGame);
+                if(getCardsLeft == 0){
+                    io.to(data.gameID).emit("message", { from: null, to: null, text: "Fin de la partie", date: Date.now() });
+                    gameEnded[data.gameID] = true;
+                }
                 if(getCardsLeft <= 10){
                     io.to(data.gameID).emit("message", { from: null, to: null, text: "RUE VERS L'OR", date: Date.now() });
                 }else {
