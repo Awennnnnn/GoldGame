@@ -134,12 +134,7 @@ io.on('connection', function (socket) {
     socket.on("choice", function(data) {
         console.log("choice index = " + data.choice);
         let res = goldgame.turn(data.player, data.carteX, data.carteY,data.choice, data.gameID);
-        if(res == -1){
-            socket.emit("message", { from: null, to: data.player, text: "Veuillez appuyer sur le bouton next turn", date: Date.now() });
-            return ;
-        }
-        console.log("res status = " + res.status);
-        console.log("res result = " + res.result);
+        console.log("resstatus = " + res.status);
 
         switch (res.status) {
             case -1 :
@@ -152,20 +147,21 @@ io.on('connection', function (socket) {
                 socket.emit("message", { from: null, to: data.player, text: "Vous avez déjà cette carte joué", date: Date.now() });
                 break;
             case 0 :
-                io.to(data.gameID).emit("showCard", {x: data.carteX, y: data.carteY, game: res.game, img : res.img, choice : 0});
+                io.to(data.gameID).emit("showCard", {x: data.carteX, y: data.carteY, game: res.game, img : res.img, choice : 0,player : data.player});
                 break;
             case 1:
                 console.log(data.choice) ;
                 console.log("Second choice index");
                 io.to(data.gameID).emit("showCard", {x: data.carteX, y: data.carteY, img: res.img, choice: data.choice, game : res.game, result: res.result, player : data.player});
                 io.to(data.gameID).emit("liste", JSON.parse(goldgame.scoresJSON()));
+                break;
         }
         if(res.goldrush){
             io.to(data.gameID).emit("message", {from: null, to :null, board : res.board, img : res.img, choice : 0});
         }
     });
     socket.on("nextTurn", function(data) {
-        io.emit("nextTurn", {firstCard : data.firstCard, secondCard : data.secondCard, result : data.result});
+        io.to(data.gameID).emit("nextTurn", {firstCard : data.firstCard, secondCard : data.secondCard, result : data.result, player : data.player});
     });
 
 
