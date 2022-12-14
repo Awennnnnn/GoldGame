@@ -125,41 +125,21 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         console.log(data.board) ;
         let id = data.x*10 + data.y;
         let cardHTML = document.getElementById(id);
-        let currID = data.x*10 + data.y ;
         switch (data.choice) {
             case 0:
                 console.log("first card");
                 cardHTML.innerHTML = "<img src=\"./" + data.img + "\">" ;
-                firstCard = currID ;
+                firstCard = id ;
                 break;
             case 1:
                 console.log("second card");
                 cardHTML.innerHTML = "<img src=\"./" + data.img + "\">" ;
                 console.log("res " + data.result);
                 if(data.player == currentUser) {
-                    showNextTurnButton(data.result,firstCard,currID) ;
+                    showNextTurnButton(data.result,firstCard,id) ;
                 }
                 firstCard = null ;
         }
-
-        /*let currID = data.x*10 + data.y ;
-        if(data.choice == 1 && data.player == currentUser) {
-
-            endTurn = 1 ;
-            firstCard = null ;
-        }else {
-            firstCard = data.x*10 + data.y;
-        }
-        console.log("showCard x " + data.x + " y " + data.y);
-
-        console.log("res = " + data.res);
-
-        if(data.img=="img/empty.png") {
-            cardHTML.innerHTML= "";
-            console.log("bug") ;
-        }else {
-
-        }*/
     }) ;
     function setMessages () {
         if (!inGame) {

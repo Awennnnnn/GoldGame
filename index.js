@@ -122,20 +122,18 @@ io.on('connection', function (socket) {
                 socket.emit("message", { from: null, to: currentID, text: "Aucun autre joueur n'est disponible pour le moment", date: Date.now() });
                 break;
             case 0:
-                io.to(numGame).emit("goldgame", {date: Date.now() , idGame: numGame, teams : res.teams});
+                io.to(numGame).emit("goldgame", {idGame: numGame, teams : res.game.teams});
                 io.to(numGame).emit("message", { from: null, to: null, text: "Début de la partie " + numGame, date: Date.now() });
                 io.to(numGame).emit("liste", scores);
-                io.to(numGame).emit("message", { from: null, to: null, text: "C'est à "+ res.teams[0].pseudo + " de jouer", date: Date.now() });
+                io.to(numGame).emit("message", { from: null, to: null, text: "C'est à "+ res.game.teams[0].pseudo + " de jouer", date: Date.now() });
                 numGame++;
                 break;
         }
     });
 
-    let waitNextTurn = 0 ;
     socket.on("choice", function(data) {
         console.log("choice index = " + data.choice);
-        console.log("waitNextTurn = " + waitNextTurn);
-        let res = goldgame.turn(data.player, data.carteX, data.carteY,data.choice, waitNextTurn);
+        let res = goldgame.turn(data.player, data.carteX, data.carteY,data.choice, data.gameID);
         if(res == -1){
             socket.emit("message", { from: null, to: data.player, text: "Veuillez appuyer sur le bouton next turn", date: Date.now() });
             return ;
@@ -148,19 +146,18 @@ io.on('connection', function (socket) {
                 socket.emit("message", { from: null, to: data.player, text: "C'est pas à vous de jouer", date: Date.now() });
                 break;
             case -10 :
-                socket.emit("message", { from: null, to: data.player, text: "C'est pas à vous de jouer", date: Date.now() });
+                socket.emit("message", { from: null, to: data.player, text: res.resultat, date: Date.now() });
                 break;
             case -2 :
                 socket.emit("message", { from: null, to: data.player, text: "Vous avez déjà cette carte joué", date: Date.now() });
                 break;
             case 0 :
-                io.to(data.gameID).emit("showCard", {x: data.carteX, y: data.carteY, board : res.board, img : res.img, choice : 0});
-                break ;
+                io.to(data.gameID).emit("showCard", {x: data.carteX, y: data.carteY, game: res.game, img : res.img, choice : 0});
+                break;
             case 1:
                 console.log(data.choice) ;
                 console.log("Second choice index");
-                waitNextTurn = 1 ;
-                io.to(data.gameID).emit("showCard", {x: data.carteX, y: data.carteY, img: res.img, choice: data.choice, board : res.board, result: res.result, player : data.player, teams : res.teams});
+                io.to(data.gameID).emit("showCard", {x: data.carteX, y: data.carteY, img: res.img, choice: data.choice, game : res.game, result: res.result, player : data.player});
                 io.to(data.gameID).emit("liste", JSON.parse(goldgame.scoresJSON()));
         }
         if(res.goldrush){
