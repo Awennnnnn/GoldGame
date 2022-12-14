@@ -134,9 +134,12 @@ io.on('connection', function (socket) {
 
     function sendColors(teams,gameIDto){
         console.log("sendColors");
-        for(let team in teams){
-            console.log("nickname : " + team.pseudo);
-            io.to(gameIDto).emit("message", {from : null, to: team.pseudo, text: "Vous êtes "+ team.color, date: Date.now()});
+        console.log(teams);
+        for(let i = 0; i < teams.length; i++){
+            console.log("sendColors");
+            console.log(teams[i].pseudo);
+            console.log(teams[i].color);
+            io.to(gameIDto).emit("message", { from: null, to: null, text: "Joueur " + teams[i].pseudo + " porte la couleur " + teams[i].color, date: Date.now() });
         }
     }
     socket.on("choice", function(data) {

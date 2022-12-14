@@ -339,8 +339,10 @@ function initPlayers() {
         Console.log("res : " + res) ;
 
         switch (res) {
-            case 0 -3 :
+            case 0 :
                 break;
+            case -3 :
+                    break ;
             case -1 :
                 gamesInstances[idGame].board.removeCard(card2);
                 break;
