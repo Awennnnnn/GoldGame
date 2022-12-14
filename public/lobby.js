@@ -465,6 +465,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     document.getElementById("radio1").checked = true;
     document.getElementById("pseudo").focus();
     function addListeners() {
+        console.log("addListeners");
         for(var j = 0 ; j < 8 ; j++) {
             for(var i = 0 ; i < 8 ; i++) {
                 let id = j*10 + i;
