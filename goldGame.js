@@ -103,7 +103,8 @@ class Board {
         for(let card of cards){
             for (let i = 0; i < 8; i++) {
                 for (let j = 0; j < 8; j++) {
-                    if(this.board[i][j] == card){
+                    if(this.board[i][j] === card){
+                        console.log("SUPPRESSION DE LA CARTE : " + card.name);
                         this.board[i][j] = null;
                         this.cardsLeft--;
                     }
@@ -274,6 +275,7 @@ function startGame(numGame) {
 
         initPlayers();
         var game = new Game (numGame,teams, instantiateBoard()) ;
+        console.log("length" ,teams.length);
         gamesInstances[numGame] = game ;
         return { status: 0, game: game } ;
     }
@@ -298,19 +300,22 @@ function initPlayers() {
         return gamesInstances[idGame].teams[gamesInstances[idGame].turnof].pseudo == joueur ;
     }
 
-
+    function getCardsLeft(idGame) {
+        console.log(idGame)
+        return gamesInstances[idGame].board.getCardsLeft() ;
+    }
 
     function turn(joueur, carteX, carteY,choice, idGame) {
+        if(gamesInstances[idGame].board.getCard(carteX,carteY) === null) {
+            return { status: -10, resultat: 'Carte inexistante'} ;
+        }
+        //FAIRE CARTE VIDE
         console.log("DEBUT TOUR : " + joueur) ;
         console.log("carteX : " + carteX) ;
         console.log("carteY : " + carteY) ;
         console.log("choice : " + choice) ;
         console.log("idGame : " + idGame) ;
-        var goldrush = false ;
 
-        if(gamesInstances[idGame].board.getCardsLeft()<=10) {
-            goldrush = true ;
-        }
         if(gamesInstances[idGame].turnof >= 5) {
             gamesInstances[idGame].turnof = 0 ;
         }
@@ -320,14 +325,15 @@ function initPlayers() {
         }
         if(choice == 0) {
             gamesInstances[idGame].firstChoice = gamesInstances[idGame].board.getCard(carteX,carteY) ;
-            return {status: 0, game : gamesInstances [idGame], img : gamesInstances[idGame].firstChoice.getImg(), goldrush : goldrush} ;
+            return {status: 0, game : gamesInstances [idGame], img : gamesInstances[idGame].firstChoice.getImg()} ;
         }
         let card = gamesInstances[idGame].board.getCard(carteX,carteY) ;
         if(gamesInstances[idGame].firstChoice == null) {
         }
         let card2 = gamesInstances[idGame].firstChoice ;
         if(card === card2) {
-            return -2 ;
+            console.log("carte identique") ;
+            return {status: -2} ;
         }
         let res = card.compare(card2) ;
         Console.log("res : " + res) ;
@@ -342,7 +348,8 @@ function initPlayers() {
                 gamesInstances[idGame].board.removeCard(card);
                 break;
             case -4 :
-                gamesInstances[idGame].board.removeCard(card, card2);
+                gamesInstances[idGame].board.removeCard(card)
+                gamesInstances[idGame].board.removeCard(card2);
                 break;
             default :
                 switch (res[1]) {
@@ -362,12 +369,14 @@ function initPlayers() {
                         scores[gamesInstances[idGame].teams[4].pseudo] += res[0];
                         break;
                 }
+                gamesInstances[idGame].board.removeCard(card)
+                gamesInstances[idGame].board.removeCard(card2);
                 break;
         }
         gamesInstances[idGame].turnof++ ;
         gamesInstances[idGame].firstChoice = null ;
         Console.log("FIN TOUR : " + joueur) ;
-        return {game: gamesInstances[idGame], numGame: games, result : res, img : card.getImg(),status: 1, goldrush: goldrush} ;
+        return {game: gamesInstances[idGame], numGame: idGame, result : res, img : card.getImg(),status: 1} ;
     }
     function endGame(pseudo) {
         console.log("endGame");
@@ -412,4 +421,4 @@ function initPlayers() {
 
 
 // Définition des fonctions exportées
-module.exports = { ajouter, supprimer, scoresJSON, startGame, turn, endGame};
+module.exports = { ajouter, supprimer, scoresJSON, startGame, turn, endGame, getCardsLeft};
