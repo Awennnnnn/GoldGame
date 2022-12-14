@@ -100,9 +100,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         teams = liste.teams;
     });
     sock.on("turn", function (turn) {
-        console.log("turn nb+ " + turn.nb + " player " + turn.player);
         if(turn.player == currentUser) {
-            console.log("yourturn" + turn.nb);
             //****************** Faire choix d'un joueur ******************\\
             let carteX = [0,1];
             let carteY = [0,1];
@@ -112,7 +110,6 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     })
     // gestion des déconnexions de la socket --> retour à l'accueil
     sock.on("disconnect", function(reason) {
-        console.log("socket déconnectée : " + reason);
         inGame = false;
         currentUser = null;
         document.getElementById("radio1").checked = true;
@@ -122,23 +119,26 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     });
     let firstCard = null;
     sock.on("showCard", function (data) {
-        console.log(data.game.board) ;
+
         let id = data.x*10 + data.y;
         let cardHTML = document.getElementById(id);
         switch (data.choice) {
             case 0:
                 console.log("first card");
                 cardHTML.innerHTML = "<img src=\"./" + data.img + "\">" ;
-                firstCard = id ;
+                if(data.player == currentUser) {
+                    firstCard = id ;
+                    choice = 1;
+                }
                 break;
             case 1:
-                console.log("second card");
                 cardHTML.innerHTML = "<img src=\"./" + data.img + "\">" ;
-                console.log("res " + data.result);
                 if(data.player == currentUser) {
+                    choice = 0;
                     showNextTurnButton(data.result,firstCard,id) ;
+                    firstCard = null ;
                 }
-                firstCard = null ;
+
         }
     }) ;
     function setMessages () {
@@ -464,11 +464,6 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         let y = id%10;
         console.log("clicked : ", x, y);
         sock.emit("choice", {player : currentUser ,carteX: x, carteY: y, gameID: idGame, choice: choice});
-        if(choice == 0){
-            choice = 1;
-        }else {
-            choice = 0;
-        }
     }
     function resetCards() {
         for(var j = 0 ; j < 8 ; j++) {
@@ -522,18 +517,20 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     function showNextTurnButton(result,firstCard,secondCard) {
         let btn = document.getElementById("nextTurn");
         btn.style.display = "block";
-        console.log(result);
         btn.addEventListener("click", function() {
-            //resetCards() ;
+            console.log('nextTurnLOBBY');
             btn.style.display = "none" ;
             endTurn = 0 ;
             switchRes(result,firstCard,secondCard);
-            sock.emit("nextTurn", {firstCard : firstCard, secondCard : secondCard, result: result, player : currentUser, gameID: idGame});
+            sockemit();
         });
 
     }
     sock.on("nextTurn", function(data) {
-        console.log("nextTurn rcv");
+        if(data.player == currentUser) {
+            return;
+        }
+        console.log("received nextTurn", data);
         switchRes(data.result,data.firstCard,data.secondCard);
     });
 

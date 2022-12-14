@@ -121,7 +121,7 @@ class Game {
         this.teams = teams;
         this.board = board;
         this.turnof = 0;
-        this.firstchoice = null;
+        this.firstChoice = null;
     }
 }
 function shuffle(array) {
@@ -281,7 +281,7 @@ function initPlayers() {
 }
 
     function isTurnof(joueur, idGame) {
-        if(gamesInstances[idGame].teams[gamesInstances[idGame].turnof].pseudo === "IA") {
+        if(gamesInstances[idGame].teams[gamesInstances[idGame].turnof].pseudo === "neutre") {
             gamesInstances[idGame].turnof++ ;
             // CODER IA
             console.log("tour de l'IA") ;
@@ -295,10 +295,8 @@ function initPlayers() {
     function turn(joueur, carteX, carteY,choice, idGame) {
         var goldrush = false ;
 
-        console.log("id game : " + idGame);
         if(gamesInstances[idGame].board.getCardsLeft()<=10) {
             goldrush = true ;
-            console.log("goldrush") ;
         }
         if(gamesInstances[idGame].turnof >= 5) {
             gamesInstances[idGame].turnof = 0 ;
@@ -307,42 +305,33 @@ function initPlayers() {
         if(!isTurnof(joueur, idGame)) {
             return {status: -10, resultat: 'Ce n\'est pas votre tour'} ;
         }
-        console.log("choice gg" + choice) ;
         if(choice == 0) {
             gamesInstances[idGame].firstChoice = gamesInstances[idGame].board.getCard(carteX,carteY) ;
-            console.log("img : " + gamesInstances[idGame].firstChoice.getImg()) ;
             return {status: 0, game : gamesInstances [idGame], img : gamesInstances[idGame].firstChoice.getImg(), goldrush : goldrush} ;
         }
-        //*********remplacer quand on aura la méthode*********\\
         let card = gamesInstances[idGame].board.getCard(carteX,carteY) ;
+        if(gamesInstances[idGame].firstChoice == null) {
+        }
         let card2 = gamesInstances[idGame].firstChoice ;
         if(card === card2) {
-            console.log("Meme carte") ;
             return -2 ;
         }
-        //****************************************************\\
         let res = card.compare(card2) ;
-        console.log("res : "+res) ;
 
 
         switch (res) {
             case 0 -3 :
-                console.log("0") ;
                 break;
             case -1 :
-                console.log("-1") ;
                 gamesInstances[idGame].board.removeCard(card2);
                 break;
             case -2 :
-                console.log("-2") ;
                 gamesInstances[idGame].board.removeCard(card);
                 break;
             case -4 :
-                console.log("-4") ;
                 gamesInstances[idGame].board.removeCard(card, card2);
                 break;
             default :
-                console.log("default") ;
                 switch (res[1]) {
                     case 'bleu' :
                         scores[gamesInstances[idGame].teams[0].pseudo] += res[0];
