@@ -445,6 +445,9 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     // Au démarrage : force l'affichage de l'écran de connexion
     document.getElementById("radio1").checked = true;
     document.getElementById("pseudo").focus();
+    var ressave = 0 ;
+    var firstCardSave = 0;
+    var secondCardSave = 0;
     function addListeners() {
         console.log("addListeners");
         for(var j = 0 ; j < 8 ; j++) {
@@ -455,6 +458,14 @@ document.addEventListener("DOMContentLoaded", function(_e) {
                 });
             }
         }
+        let btn = document.getElementById("nextTurn");
+        btn.addEventListener("click", function() {
+            btn.style.display = "none" ;
+            endTurn = 0 ;
+            console.log("CLICKED NEXT TURN");
+            switchRes(ressave,firstCardSave,secondCardSave);
+            sock.emit("nextTurn", {firstCard : firstCardSave, secondCard : secondCardSave, result: ressave, player : currentUser, gameID: idGame});
+        });
     }
     let choice = 0 ;
     function clicked(id) {
@@ -509,26 +520,16 @@ document.addEventListener("DOMContentLoaded", function(_e) {
                 break;
         }
     }
+
     function showNextTurnButton(result,firstCard,secondCard) {
         console.log("showNextTurnButton : ", result);
         console.log("firstCard : ", firstCard);
         console.log("secondCard : ", secondCard);
+        ressave = result ;
+        firstCardSave = firstCard ;
+        secondCardSave = secondCard ;
         let btn = document.getElementById("nextTurn");
         btn.style.display = "block";
-        btn.addEventListener("click", function() {
-            btn.style.display = "none" ;
-            endTurn = 0 ;
-            console.log("CLICKED NEXT TURN");
-            switchRes(result,firstCard,secondCard);
-            sock.emit("nextTurn", {firstCard : firstCard, secondCard : secondCard, result: result, player : currentUser, gameID: idGame});
-            btn.removeEventListener("click", function() {
-                btn.style.display = "none" ;
-                endTurn = 0 ;
-                console.log("CLICKED NEXT TURN");
-                switchRes(result,firstCard,secondCard);
-                sock.emit("nextTurn", {firstCard : firstCard, secondCard : secondCard, result: result, player : currentUser, gameID: idGame});
-            });
-        });
         console.log("SHOWNEXTTURNBUTTON END");
     }
     sock.on("nextTurn", function(data) {
