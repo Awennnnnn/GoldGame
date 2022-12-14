@@ -112,14 +112,7 @@ class Board {
     getCardsLeft(){
         return this.cardsLeft;
     }
-    getCardImg(x,y){
-        if(this.board[x][y] != null){
-            return this.board[x][y].getImg();
-        }else {
-            return "img/empty.png";
-        }
 
-    }
 }
 
 class Game {
@@ -163,7 +156,7 @@ var games = 0;
  *  @param  string  joueur2     le pseudo du second joueur
  *  @param  string  choixJ1     le choix du joueur 1
  */
-let board;
+
 
 function instantiateBoard() {
     let cards = [] ;
@@ -242,15 +235,15 @@ function startGame(numGame) {
                 teams.push(new team(names[1],1));
                 teams.push(new team(names[0],2));
                 teams.push(new team(names[1],3));
-                teams.push(new team("IA",4));
+                teams.push(new team("neutre",4));
                 break;
             case 3 :
                 console.log("3 joueurs");
                 teams.push(new team(names[0],0));
                 teams.push(new team(names[1],1));
                 teams.push(new team(names[2],2));
-                teams.push(new team("IA",4));
-                teams.push(new team("IA",4));
+                teams.push(new team("neutre",4));
+                teams.push(new team("neutre",4));
                 break;
             case 4 :
                 console.log("4 joueurs");
@@ -258,7 +251,7 @@ function startGame(numGame) {
                 teams.push(new team(names[1],1));
                 teams.push(new team(names[2],2));
                 teams.push(new team(names[3],3));
-                teams.push(new team("IA",4));
+                teams.push(new team("neutre",4));
                 break;
             case 5 :
                 console.log("5 joueurs");
@@ -272,8 +265,7 @@ function startGame(numGame) {
         }
 
         initPlayers();
-        var board = instantiateBoard();
-        var game = new Game (numGame,teams, board) ;
+        var game = new Game (numGame,teams, instantiateBoard()) ;
         gamesInstances[numGame] = game ;
         return { status: 0, game: game } ;
     }

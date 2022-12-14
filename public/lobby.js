@@ -122,7 +122,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     });
     let firstCard = null;
     sock.on("showCard", function (data) {
-        console.log(data.board) ;
+        console.log(data.game.board) ;
         let id = data.x*10 + data.y;
         let cardHTML = document.getElementById(id);
         switch (data.choice) {

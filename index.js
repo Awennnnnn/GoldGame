@@ -169,9 +169,7 @@ io.on('connection', function (socket) {
     });
 
 
-    function endTurn() {
-        io.emit("endTurn", {newBoard: init.board});
-    }
+
     /**
      *  Gestion des déconnexions
      */
