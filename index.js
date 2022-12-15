@@ -215,6 +215,7 @@ io.on('connection', function (socket) {
             currentID = null;
             // envoi de la nouvelle liste pour mise à jour
             socket.broadcast.emit("liste", JSON.parse(goldgame.scoresJSON()));
+        console.log("Sortie de l'utilisateur " + currentID);
         }
     });
 
