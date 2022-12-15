@@ -489,9 +489,7 @@ function startGame(numGame) {
     function endGame(pseudo) {
         delete inGame[pseudo];
         deco[pseudo] = true;
-        if (sizeInGame == 1) {
 
-        }
     }
 
     /**
