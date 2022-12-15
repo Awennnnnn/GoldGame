@@ -24,7 +24,7 @@ app.get('/', function(req, res) {
 
 var clients = {};       // { id -> socket, ... }
 
-var deco = {};          // { id -> bool, ... }
+
 
 /***************************************************************
  *              Gestion des parties en cours
@@ -38,12 +38,11 @@ var numGame = "1";       // numéro de la partie en cours
  */
 function supprimer(id) {
     delete clients[id];
-    deco[id] = true;
     goldgame.supprimer(id);
 }
 
 function ajouter(id) {
-    deco[id] = false;
+
     goldgame.ajouter(id);
 }
 
@@ -111,7 +110,10 @@ io.on('connection', function (socket) {
 
 
     /**
-     *  Réception d'une demande de défi
+     *  Réception d'une demande lancement de partie.
+     *  on vérifie que le nombre de joueurs est suffisant
+     *  ensuite on envoie un message à tous les joueurs pour les prévenir
+     *  on créer
      */
     let goldGame ;
     socket.on("goldgame", function() {
@@ -123,12 +125,12 @@ io.on('connection', function (socket) {
                 socket.emit("message", { from: null, to: currentID, text: "Aucun autre joueur n'est disponible pour le moment", date: Date.now() });
                 break;
             case 0:
-                deco[currentID] = false;
                 io.to(numGame).emit("goldgame", {idGame: numGame, teams : res.game.teams});
                 io.to(numGame).emit("message", { from: null, to: null, text: "Début de la partie " + numGame, date: Date.now() });
                 io.to(numGame).emit("liste", scores);
-                //io.to(numGame).emit("message", { from: null, to: null, text: res.txt , date: Date.now() });
                 io.to(numGame).emit("message", { from: null, to: null, text: "C'est à "+ res.game.teams[0].pseudo + " de jouer", date: Date.now() });
+                sendColors(res.game.teams, numGame);
+                gameEnded[numGame] = false;
                 numGame++;
                 break;
         }
@@ -136,16 +138,25 @@ io.on('connection', function (socket) {
 
     function sendColors(teams,gameIDto){
         console.log("sendColors");
-        for(let team in teams){
-            console.log("nickname : " + team.pseudo);
-            io.to(gameIDto).emit("message", {from : null, to: team.pseudo, text: "Vous êtes "+ team.color, date: Date.now()});
+        console.log(teams);
+        for(let i = 0; i < teams.length; i++){
+            console.log("sendColors");
+            console.log(teams[i].pseudo);
+            console.log(teams[i].color);
+            io.to(gameIDto).emit("message", { from: null, to: null, text: "Joueur " + teams[i].pseudo + " porte la couleur " + teams[i].color, date: Date.now() });
         }
     }
+
+    let gameEnded = [] ;
 
     /**
      * Réception d'un coup
      */
     socket.on("choice", function(data) {
+        if(gameEnded[data.idGame] == true){
+            return;
+        }
+        console.log("choice index = " + data.choice);
         let res = goldgame.turn(data.player, data.carteX, data.carteY,data.choice, data.gameID);
         switch (res.status) {
             case -10 :
@@ -163,6 +174,10 @@ io.on('connection', function (socket) {
                 io.to(data.gameID).emit("showCard", {x: data.carteX, y: data.carteY, img: res.img, choice: data.choice, game : res.game, result: res.result, player : data.player});
                 io.to(data.gameID).emit("liste", JSON.parse(goldgame.scoresJSON()));
                 let getCardsLeft = goldgame.getCardsLeft(res.numGame);
+                if(getCardsLeft == 0){
+                    io.to(data.gameID).emit("message", { from: null, to: null, text: "Fin de la partie", date: Date.now() });
+                    gameEnded[data.gameID] = true;
+                }
                 if(getCardsLeft <= 10){
                     io.to(data.gameID).emit("message", { from: null, to: null, text: "RUE VERS L'OR", date: Date.now() });
                 }else {
@@ -204,14 +219,13 @@ io.on('connection', function (socket) {
     });
 
     /**
-     * Réception
+     * Réception d'un socket lorsqu'un joueur quitte la partie
      */
     socket.on("leavegame", function(data) {
         var res = goldgame.endGame(currentID);
         socket.broadcast.emit("message", { from: null, to: null, text: currentID + " a quitté la partie, une IA très élaborée le remplace", date: Date.now() } );
         socket.leave(data.gameID);
         socket.join(numGame);
-        deco[currentID] = true;
     });
 
     // déconnexion de la socket
