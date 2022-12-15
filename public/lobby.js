@@ -34,7 +34,9 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     }
     var board = null;
     var scores = null;
-    // réception du message de bienvenue
+    /**
+        *  Réception d'un message de bienvenue
+    **/
     sock.on("bienvenue", function(liste) {
         if (currentUser) {
             console.log("Bienvenue " + currentUser);
@@ -81,6 +83,14 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     });
     // réception d'un défi
     let endTurn = 0 ;
+    /**
+        *  Réception d'un sock Goldgame
+        *  On recoit ainsi les informations de la partie
+        *  On affiche le plateau de jeu
+        *  On affiche les scores
+        *  On rajoute les listeners sur les cartes
+        *
+    **/
     sock.on("goldgame", function(liste) {
         // petit effet spécial (class "buzz" à ajouter pour faire vibrer l'affichage)
         inGame = true;
@@ -100,15 +110,8 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         scores = liste.scores;
 
     });
-    sock.on("turn", function (turn) {
-        if(turn.player == currentUser) {
-            //****************** Faire choix d'un joueur ******************\\
-            let carteX = [0,1];
-            let carteY = [0,1];
-            sock.emit("choice", {carteX: carteX, carteY: carteY, player: turn.player.pseudo});
 
-        }
-    })
+
     // gestion des déconnexions de la socket --> retour à l'accueil
     sock.on("disconnect", function(reason) {
         inGame = false;
@@ -119,6 +122,13 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         setMessages();
     });
     let firstCard = null;
+    /**
+        *  Réception d'un sock showCard
+        *  On recoit ainsi les informations de la carte a afficher
+        *  On affiche la carte
+        *  Si c'est la seconde carte et qu'on est le joueur ayant réalisé le tour
+        *  Alors on affiche le bouton nextTurn
+    **/
     sock.on("showCard", function (data) {
         console.log("SHOWCARD")
         console.log("CHOICE NB : " + data.choice)
@@ -449,6 +459,12 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     var ressave = 0 ;
     var firstCardSave = 0;
     var secondCardSave = 0;
+
+    /**
+        *  Fonction de gestion des événements
+        *  On créer tous les listeners des cartes
+        *  Ainsi que le listener du bouton nextTurn
+    **/
     function addListeners() {
         console.log("addListeners");
         for(var j = 0 ; j < 8 ; j++) {
@@ -469,6 +485,12 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         });
     }
     let choice = 0 ;
+    /**
+        *  Fonction de gestion du click sur une carte
+        *  on envoie un socket avec la carte cliquée
+        *  ainsi que le joueur qui a cliqué et s'il s'agit de son premier ou second choix
+        *
+    **/
     function clicked(id) {
         if(endTurn==1){
             return;
@@ -486,6 +508,11 @@ document.addEventListener("DOMContentLoaded", function(_e) {
             }
         }
     }
+    /**
+        *  Fonction de gestion de l'affichage des cartes en fin de tour
+        *  On retourne ou retire les cartes suivant le resultat de la comparaison
+        *  des deux cartes choisies
+    **/
     function switchRes(result, firstCard,secondCard) {
         console.log("swoitchresult : ", result);
         switch(result) {
@@ -522,6 +549,12 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         }
     }
 
+    /**
+        *  Fonction de gestion de l'affichage du bouton nextTurn
+        *  On affiche le bouton lorsque le joueur a cliqué sur deux cartes
+        *  On cache le bouton lorsque le joueur a cliqué sur le bouton nextTurn
+        *  emmission d'un socket pour prévenir les autres joueurs de ce changement de tour
+    **/
     function showNextTurnButton(result,firstCard,secondCard) {
         console.log("showNextTurnButton : ", result);
         console.log("firstCard : ", firstCard);
@@ -533,6 +566,11 @@ document.addEventListener("DOMContentLoaded", function(_e) {
         btn.style.display = "block";
         console.log("SHOWNEXTTURNBUTTON END");
     }
+    /**
+        *  Réception d'un socket de la part du serveur
+        *  indiquant qu'un autre joueur a complété son tour et appuyé sur le bouton nextTurn
+        *  on réalise la fonction switchres pour retirer ou retourner les cartes selectionnées par le joueur
+    **/
     sock.on("nextTurn", function(data) {
         if(data.player == currentUser) {
             return;

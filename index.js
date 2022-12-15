@@ -110,7 +110,10 @@ io.on('connection', function (socket) {
 
 
     /**
-     *  Réception d'une demande de défi
+     *  Réception d'une demande lancement de partie.
+     *  on vérifie que le nombre de joueurs est suffisant
+     *  ensuite on envoie un message à tous les joueurs pour les prévenir
+     *  on créer
      */
     let goldGame ;
     socket.on("goldgame", function() {
