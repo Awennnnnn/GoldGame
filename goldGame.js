@@ -351,6 +351,10 @@ function startGame(numGame) {
      * @returns {boolean}
      */
     function isTurnof(joueur, idGame) {
+        if(gamesInstances[idGame].teams[gamesInstances[idGame].turnof].pseudo == "neutre") {
+            gamesInstances[idGame].turnof++ ;
+            return true ;
+        }
         return gamesInstances[idGame].teams[gamesInstances[idGame].turnof].pseudo == joueur;
     }
 
@@ -479,7 +483,7 @@ function startGame(numGame) {
         }
         gamesInstances[idGame].turnof++;
         gamesInstances[idGame].firstChoice = null;
-        return {game: gamesInstances[idGame], numGame: idGame, result: res, img: card.getImg(), status: 1};
+        return {game: gamesInstances[idGame], numGame: idGame, result: res, img: card.getImg(), status: 1, tour: gamesInstances[idGame].teams[gamesInstances[idGame].turnof].pseudo};
     }
 
     function endGame(pseudo) {

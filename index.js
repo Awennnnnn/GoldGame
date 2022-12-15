@@ -115,7 +115,6 @@ io.on('connection', function (socket) {
      *  ensuite on envoie un message à tous les joueurs pour les prévenir
      *  on créer
      */
-    let goldGame ;
     socket.on("goldgame", function() {
         var res = goldgame.startGame(numGame);
         //io.emit("board", res.board);
@@ -136,13 +135,13 @@ io.on('connection', function (socket) {
         }
     });
 
+    /**
+     * Envoi des couleurs aux joueurs dans le chat de la game en cours
+     * @param teams
+     * @param gameIDto
+     */
     function sendColors(teams,gameIDto){
-        console.log("sendColors");
-        console.log(teams);
         for(let i = 0; i < teams.length; i++){
-            console.log("sendColors");
-            console.log(teams[i].pseudo);
-            console.log(teams[i].color);
             io.to(gameIDto).emit("message", { from: null, to: null, text: "Joueur " + teams[i].pseudo + " porte la couleur " + teams[i].color, date: Date.now() });
         }
     }
@@ -150,13 +149,15 @@ io.on('connection', function (socket) {
     let gameEnded = [] ;
 
     /**
-     * Réception d'un coup
+     * Réception d'un coup de la part du joueur
+     * soit c'est le premier choix (case 0)
+     * soit c'est le second choix (case 1)
+     * param : coup : {idGame : idGame, choice : choice (0 ou 1), cartex : x, cartey : y}
      */
     socket.on("choice", function(data) {
         if(gameEnded[data.idGame] == true){
             return;
         }
-        console.log("choice index = " + data.choice);
         let res = goldgame.turn(data.player, data.carteX, data.carteY,data.choice, data.gameID);
         switch (res.status) {
             case -10 :
@@ -165,12 +166,13 @@ io.on('connection', function (socket) {
             case -2 :
                 socket.emit("message", { from: null, to: data.player, text: res.resultat, date: Date.now() });
                 break;
+            //C'est le premier choix
             case 0 :
                 io.to(data.gameID).emit("showCard", {GR : 0, x: data.carteX, y: data.carteY, game: res.game, img : res.img, choice : 0,player : data.player});
                 break;
+            //C'est le deuxième choix
             case 1:
-                console.log(data.choice) ;
-                console.log("Second choice index");
+                io.to(data.gameID).emit("message", { from: null, to: null, text: "C'est à "+ res.tour + " de jouer", date: Date.now() });
                 io.to(data.gameID).emit("showCard", {x: data.carteX, y: data.carteY, img: res.img, choice: data.choice, game : res.game, result: res.result, player : data.player});
                 io.to(data.gameID).emit("liste", JSON.parse(goldgame.scoresJSON()));
                 let getCardsLeft = goldgame.getCardsLeft(res.numGame);
@@ -190,6 +192,10 @@ io.on('connection', function (socket) {
         }
 
     });
+
+    /**
+     * Réception d'un message de tour et transmission à tous les joueurs de la game en question
+     */
     socket.on("nextTurn", function(data) {
         io.to(data.gameID).emit("nextTurn", {firstCard : data.firstCard, secondCard : data.secondCard, result : data.result, player : data.player});
     });
