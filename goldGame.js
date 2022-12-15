@@ -400,7 +400,7 @@ function startGame(numGame) {
             turnOfIA = 0;
         }
 
-        return {game: gamesInstances[idGame], numGame: games, result : res, img : card.getImg(),status: 1};
+        return {game: gamesInstances[idGame], numGame: idGame, result : res, img : card.getImg(),status: 1};
     }
     function endGame(pseudo) {
         delete inGame[pseudo];

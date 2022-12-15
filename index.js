@@ -141,6 +141,10 @@ io.on('connection', function (socket) {
             io.to(gameIDto).emit("message", {from : null, to: team.pseudo, text: "Vous êtes "+ team.color, date: Date.now()});
         }
     }
+
+    /**
+     * Réception d'un coup
+     */
     socket.on("choice", function(data) {
         let res = goldgame.turn(data.player, data.carteX, data.carteY,data.choice, data.gameID);
         switch (res.status) {
@@ -199,6 +203,9 @@ io.on('connection', function (socket) {
         }
     });
 
+    /**
+     * Réception
+     */
     socket.on("leavegame", function(data) {
         var res = goldgame.endGame(currentID);
         socket.broadcast.emit("message", { from: null, to: null, text: currentID + " a quitté la partie, une IA très élaborée le remplace", date: Date.now() } );
