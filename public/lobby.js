@@ -84,7 +84,7 @@ document.addEventListener("DOMContentLoaded", function(_e) {
     // réception d'un défi
     let endTurn = 0 ;
     /**
-        *  Réception d'un sock Goldgame
+        *  Réception d'un sock GoldGame
         *  On recoit ainsi les informations de la partie
         *  On affiche le plateau de jeu
         *  On affiche les scores
