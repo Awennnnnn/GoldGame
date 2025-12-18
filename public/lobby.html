@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!doctype html>
+    <meta charset="UTF-8">
+    <title>Lobby</title>
+  <link rel="stylesheet" href="./lobby.css">
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="./lobby.js"></script>
+</head>
+
+<body>
+<input type="radio" name="btnScreen" id="radio1" checked>
+<div id="logScreen">
+    <div id="connexion">
+        <p>Choisissez votre pseudo : <br>
+            <input type="text" id="pseudo" placeholder="Tapez ici votre pseudo" size="30">
+            <input type="button" value="Se connecter" id="btnConnecter">
+        </p>
+    </div>
+</div>
+<input type="radio" name="btnScreen" id="radio2">
+<div id="content">
+    <h2>Chat du lobby - <span id="login"></span></h2>
+    <h3>Clients connectés</h3>
+    <aside>
+
+    </aside>
+    <main>
+    </main>
+    <footer>
+        <input type="text" class="inputmsg" id="monMessage">
+        <input type="button" value="Envoyer" class="btnEnvoyer">
+        <input type="button" value="Quitter" class="btnQuitter">
+        <input type="button" value="Start" id="btnStart">
+    </footer>
+</div>
+<input type="radio" name="btnScreen" id="radio3">
+<div id="content2">
+    <h2>GoldGame - <span id="loginInGame"></span></h2>
+    <h3>Joueurs connectés</h3>
+    <aside>
+
+    </aside>
+    <main>
+    </main>
+    <footer>
+        <input type="text" class="inputmsg" alt="rien">
+        <input type="button" value="Envoyer" class="btnEnvoyer">
+        <input type="button" value="Quitter" class="btnQuitter">
+    </footer>
+    <input type="button" value="Passer au tour suivant" id="nextTurn">
+</div>
+
+<table id="table">
+    <tr>
+        <td id="0">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="1">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="2">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="3">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="4">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="5">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="6">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="7">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+    </tr>
+    <tr>
+        <td id="10">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="11">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="12">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="13">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="14">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="15">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="16">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="17">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+    </tr>
+    <tr>
+        <td id="20">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="21">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="22">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="23">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="24">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="25">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="26">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="27">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+    </tr>
+    <tr>
+        <td id="30">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="31">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="32">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="33">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="34">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="35">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="36">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="37">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+    </tr>
+    <tr>
+        <td id="40">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="41">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="42">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="43">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="44">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="45">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="46">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="47">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+    </tr>
+    <tr>
+        <td id="50">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="51">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="52">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="53">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="54">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="55">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="56">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="57">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+    </tr>
+    <tr>
+        <td id="60">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="61">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="62">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="63">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="64">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="65">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="66">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="67">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+    </tr>
+    <tr>
+        <td id="70">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="71">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="72">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="73">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="74">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="75">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="76">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+        <td id="77">
+            <img src="./img/carteGold.png" alt="carteGold">
+        </td>
+    </tr>
+</table>
+
+</body>
+</html>
